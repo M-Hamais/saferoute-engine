@@ -80,5 +80,7 @@ curl -X GET "https://saferoute-engine.vercel.app/incidents"
 
 ---
 
+Note: currently limited to 15x15 Km of area around the user within the lahore.
+
 ## 👥 Team
 Built by **Team SafeRoute** — First-Year AI Engineering Students, **UET Lahore**.
