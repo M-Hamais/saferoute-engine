@@ -17,8 +17,8 @@ class NodeOut(BaseModel):
 class RoadOut(BaseModel):
     id: str
     name: str
-    from_node: str = Field(serialization_alias="from")
-    to_node: str = Field(serialization_alias="to")
+    from_node: str = Field(alias="from")
+    to_node: str = Field(alias="to")
     oneway: bool
     distance_km: float
 

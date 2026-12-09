@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.graph import RoadGraph, get_graph
 from app.schemas import RoadsOut

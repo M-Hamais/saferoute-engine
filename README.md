@@ -43,6 +43,9 @@ curl.exe http://127.0.0.1:8000/health
 # Road network
 curl.exe http://127.0.0.1:8000/roads
 
+# Map page (open in a browser to use the map)
+curl.exe http://127.0.0.1:8000/map
+
 # Create incident
 curl.exe -X POST http://127.0.0.1:8000/incidents -H "Content-Type: application/json" -d "{\"road_id\":\"liberty-kalma\",\"type\":\"closure\",\"severity\":5,\"description\":\"Emergency road closure\"}"
 
