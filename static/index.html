@@ -406,6 +406,7 @@
     .route-status-badge { padding: 5px 8px; border-radius: 12px; color: #315b91; background: #eef4ff; font-size: 10px; white-space: nowrap; }
     .route-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; color: #596575; font-size: 10px; }
     .route-meta:empty { display: none; }
+    #changed-banner { padding: 2px 6px; border-radius: 8px; color: #8a5a00; background: #fef7e0; }
     .route-tabs { display: none; gap: 6px; margin-top: 9px; overflow-x: auto; }
     .route-tabs.visible { display: flex; }
     .route-tab { flex: 0 0 auto; min-width: 0; padding: 5px 9px; border: 1px solid var(--line); border-radius: 15px; font-size: 10px; }
@@ -902,7 +903,14 @@
     }
 
     function clearPicker(field) {
+      const hadQuickFind = field === 'destination' && Boolean(state.quickFindCategory);
       setLocation(field, null);
+      if (hadQuickFind) {
+        state.routes = [];
+        clearRoutes();
+        document.getElementById('route-content').style.display = 'none';
+        showStatus('', '');
+      }
     }
 
     function renderSuggestions(field, intersections, places) {
@@ -2322,7 +2330,7 @@
     }
 
     function isQuickPlaceSelected(place) {
-      const placeId = place.place_id || place.id || null;
+      const placeId = place.place_id || place.placeId || place.id || null;
       return hasLocation(state.destination)
         && state.destination.nodeId === place.node_id
         && (!state.destination.placeId || state.destination.placeId === placeId)
@@ -2418,7 +2426,7 @@
         lat: place.lat,
         lng: place.lng,
         nodeId: place.node_id,
-        placeId: place.place_id || place.id || null,
+        placeId: place.place_id || place.placeId || place.id || null,
         label
       }, '', label, { preserveQuickFind: true });
       drawQuickFindPlaces();
@@ -2452,7 +2460,17 @@
 
       const version = ++state.quickPlaceVersion;
       const section = document.getElementById('place-results');
+      if (options.originChanged || options.incidentChanged) {
+        state.routes = [];
+        clearRoutes();
+        clearBudgetPlan();
+        document.getElementById('route-content').style.display = 'none';
+        document.getElementById('budget-strip').className = '';
+      }
       document.getElementById('place-results-title').textContent = `Searching nearby ${details.label}…`;
+      const changedBanner = document.getElementById('changed-banner');
+      changedBanner.textContent = '';
+      changedBanner.style.display = 'none';
       const placeList = document.getElementById('nearby-places');
       placeList.replaceChildren();
       const loading = document.createElement('div');
@@ -2618,6 +2636,7 @@
       clearQuickFindSelection();
       setLocation('origin', hasLocation(previousDestination) ? previousDestination : null);
       setLocation('destination', hasLocation(previousOrigin) ? previousOrigin : null);
+      if (hasLocation(state.origin) && hasLocation(state.destination)) runDirections();
     });
     document.getElementById('use-location').addEventListener('click', () => useCurrentLocation());
     document.getElementById('demo-location').addEventListener('click', useDemoLocation);
