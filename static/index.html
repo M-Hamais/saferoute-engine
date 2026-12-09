@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeRoute Lahore</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #17212b; background: #f3f6f8; }
+    body { margin: 0; } header { padding: 14px 22px; background: #123047; color: white; }
+    h1 { margin: 0; font-size: 1.25rem; } main { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 56px); }
+    aside { padding: 16px; overflow-y: auto; } #map { min-height: 75vh; }
+    section { background: white; padding: 14px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 1px 5px #0001; }
+    label { display: block; font-size: .85rem; margin: 8px 0 3px; } select, input, button { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { border: 0; border-radius: 5px; background: #087e8b; color: white; cursor: pointer; margin-top: 10px; }
+    button.resolve { width: auto; padding: 5px 8px; margin: 6px 0; background: #8d3942; }
+    .incident { border-top: 1px solid #e6eaed; padding: 8px 0; font-size: .9rem; }
+    #message { white-space: pre-wrap; font-size: .9rem; } @media(max-width: 760px) { main { grid-template-columns: 1fr; } #map { min-height: 55vh; } }
+  </style>
+</head>
+<body>
+  <header><h1>SafeRoute · Lahore Emergency Route Intelligence</h1></header>
+  <main>
+    <aside>
+      <section>
+        <h2>Plan a route</h2>
+        <label for="origin">Origin</label><select id="origin"></select>
+        <label for="destination">Destination</label><select id="destination"></select>
+        <button id="find">Find route</button>
+        <p id="message" aria-live="polite"></p>
+      </section>
+      <section>
+        <h2>Report an incident</h2>
+        <label for="road">Road</label><select id="road"></select>
+        <label for="type">Type</label>
+        <select id="type"><option value="closure">Closure</option><option value="accident">Accident</option><option value="obstruction">Obstruction</option></select>
+        <label for="severity">Severity (1–5)</label><input id="severity" type="number" min="1" max="5" value="3">
+        <label for="description">Description</label><input id="description" value="Reported from map">
+        <button id="report">Report incident</button>
+      </section>
+      <section><h2>Active incidents</h2><div id="incidents">Loading…</div></section>
+    </aside>
+    <div id="map" aria-label="Map of sample Lahore roads"></div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([31.55, 74.32], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    let roads = [], nodes = [], baseLayer, routeLayers = [];
+    const byId = id => nodes.find(node => node.id === id);
+    const message = text => document.getElementById('message').textContent = text;
+
+    async function loadRoads() {
+      const data = await (await fetch('/roads')).json();
+      nodes = data.nodes; roads = data.edges;
+      const origin = document.getElementById('origin'), destination = document.getElementById('destination');
+      nodes.forEach(node => {
+        [origin, destination].forEach(select => select.add(new Option(node.name, node.id)));
+      });
+      nodes.forEach(node => L.circleMarker([node.lat, node.lng], {radius: 5, color: '#123047'})
+        .bindPopup(node.name).addTo(map));
+      baseLayer = L.featureGroup(roads.map(road => {
+        const a = byId(road.from), b = byId(road.to);
+        return L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {color: '#87949c', weight: 3})
+          .bindPopup(`${road.name} · ${road.distance_km} km`).addTo(map);
+      })).addTo(map);
+      roads.forEach(road => document.getElementById('road').add(new Option(road.name, road.id)));
+      map.fitBounds(baseLayer.getBounds().pad(0.1));
+    }
+    async function loadIncidents() {
+      const response = await fetch('/incidents?status=active');
+      const incidents = await response.json(), container = document.getElementById('incidents');
+      container.replaceChildren();
+      if (!incidents.length) container.textContent = 'No active incidents.';
+      incidents.forEach(item => {
+        const row = document.createElement('div'); row.className = 'incident';
+        const text = document.createElement('div');
+        text.textContent = `#${item.id} · ${item.type} (severity ${item.severity}) · ${item.description}`;
+        const resolve = document.createElement('button'); resolve.className = 'resolve'; resolve.textContent = 'Resolve';
+        resolve.onclick = async () => {
+          await fetch(`/incidents/${item.id}`, {method: 'DELETE'});
+          await loadIncidents(); await findRoute();
+        };
+        row.append(text, resolve); container.append(row);
+      });
+    }
+    function clearRoutes() { routeLayers.forEach(layer => map.removeLayer(layer)); routeLayers = []; }
+    function drawRoute(route, color, weight) {
+      const points = route.node_ids.map(id => [byId(id).lat, byId(id).lng]);
+      const line = L.polyline(points, {color, weight, opacity: .9}).addTo(map);
+      line.bindPopup(`${route.total_distance_km} km · cost ${route.total_cost}`);
+      routeLayers.push(line);
+    }
+    async function findRoute() {
+      clearRoutes();
+      const response = await fetch('/route', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({origin: document.getElementById('origin').value,
+          destination: document.getElementById('destination').value, alternatives: 2})
+      });
+      const data = await response.json();
+      if (!response.ok) { message(data.detail || 'Could not calculate route'); return; }
+      drawRoute(data.best_route, '#d62828', 7);
+      data.alternatives.forEach(route => drawRoute(route, '#f4a261', 4));
+      const route = data.best_route;
+      message(`Best route: ${route.node_names.join(' → ')}\\nDistance ${route.total_distance_km} km · cost ${route.total_cost}`
+        + (route.differs_from_no_incident_route ? '\\nRerouted due to active incidents.' : ''));
+      if (routeLayers[0]) map.fitBounds(routeLayers[0].getBounds().pad(.15));
+    }
+    document.getElementById('find').onclick = findRoute;
+    document.getElementById('report').onclick = async () => {
+      const response = await fetch('/incidents', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({road_id: document.getElementById('road').value,
+          type: document.getElementById('type').value,
+          severity: Number(document.getElementById('severity').value),
+          description: document.getElementById('description').value})
+      });
+      const result = await response.json();
+      if (!response.ok) { message(result.detail || 'Incident report failed'); return; }
+      await loadIncidents(); await findRoute();
+    };
+    loadRoads().then(() => Promise.all([loadIncidents(), findRoute()]))
+      .catch(error => message(`Could not load map data: ${error.message}`));
+  </script>
+</body>
+</html>
