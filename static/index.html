@@ -647,6 +647,7 @@
       geometryCache: new Map(),
       drawVersion: 0,
       routeRequestVersion: 0,
+      graphSource: 'sample',
       nearbyVersion: 0,
       comparison: null,
       mapPickTarget: null,
@@ -1112,7 +1113,10 @@
         const from = nodeById(road.from), to = nodeById(road.to);
         if (!from || !to) return;
         const street = road.road_class === 'street';
-        L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+        const geometry = road.geometry?.length > 1
+          ? road.geometry
+          : [[from.lat, from.lng], [to.lat, to.lng]];
+        L.polyline(geometry, {
           color: street ? '#91a5bd' : road.road_class === 'highway' ? '#65788f' : '#9da8b5',
           weight: street ? 2 : road.road_class === 'highway' ? 4 : 3,
           opacity: .8,
@@ -1169,9 +1173,10 @@
       incidentLayer.clearLayers();
       state.incidents.forEach(incident => {
         const road = roadById(incident.road_id);
-        if (!road) return;
-        const from = nodeById(road.from), to = nodeById(road.to);
-        if (!from || !to) return;
+        const from = road && nodeById(road.from), to = road && nodeById(road.to);
+        const lat = incident.display_lat ?? (from && to ? (from.lat + to.lat) / 2 : null);
+        const lng = incident.display_lng ?? (from && to ? (from.lng + to.lng) / 2 : null);
+        if (lat === null || lng === null) return;
         const symbols = { closure: '×', accident: '▲', obstruction: '!' };
         const icon = L.divIcon({
           className: `incident-pin incident-${incident.type}`,
@@ -1179,7 +1184,7 @@
           iconSize: [27, 27],
           iconAnchor: [13, 13]
         });
-        L.marker([(from.lat + to.lat) / 2, (from.lng + to.lng) / 2], { icon })
+        L.marker([lat, lng], { icon })
           .bindPopup(popupContent(incident))
           .addTo(incidentLayer);
       });
@@ -1203,7 +1208,7 @@
         const road = roadById(incident.road_id);
         const roadName = document.createElement('div');
         roadName.className = 'incident-meta';
-        roadName.textContent = road ? road.name : incident.road_id;
+        roadName.textContent = incident.road_name || (road ? road.name : incident.road_id);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'resolve';
@@ -1315,6 +1320,9 @@
       if (!document.getElementById('follow-streets').checked || fallback.length < 2) {
         return fallback;
       }
+      if (state.graphSource === 'osm' && route.geometry?.length > 1) {
+        return route.geometry;
+      }
       const vehicle = document.getElementById('vehicle').value;
       const cacheKey = `${route.node_ids.join(',')}|${vehicle}`;
       if (!state.geometryCache.has(cacheKey)) {
@@ -1383,8 +1391,10 @@
           }).addTo(routeLayer);
           const start = nodeById(route.node_ids[0]);
           const end = nodeById(route.node_ids[route.node_ids.length - 1]);
-          if (start) L.marker([start.lat, start.lng], { icon: letterMarker('A', '#188038'), keyboard: false }).addTo(routeLayer);
-          if (end) L.marker([end.lat, end.lng], { icon: letterMarker('B', '#d93025'), keyboard: false }).addTo(routeLayer);
+          const startPoint = start ? [start.lat, start.lng] : points[0];
+          const endPoint = end ? [end.lat, end.lng] : points[points.length - 1];
+          if (startPoint) L.marker(startPoint, { icon: letterMarker('A', '#188038'), keyboard: false }).addTo(routeLayer);
+          if (endPoint) L.marker(endPoint, { icon: letterMarker('B', '#d93025'), keyboard: false }).addTo(routeLayer);
         } else {
           L.polyline(points, {
             color: '#687385',
@@ -1509,6 +1519,20 @@
       steps.replaceChildren();
       const startName = route.node_names[0] || 'origin';
       steps.append(makeStep('●', `Start at ${startName}`, null));
+      if (state.graphSource === 'osm' && route.steps?.length) {
+        route.steps.forEach(step => {
+          steps.append(makeStep(
+            '↑',
+            step.instruction,
+            step.first_segment_index,
+            step.road_class,
+            step.time_seconds
+          ));
+        });
+        const destination = route.node_names[route.node_names.length - 1] || startName;
+        steps.append(makeStep('●', `Arrive at ${destination}`, null));
+        return;
+      }
       let previousBearing = null;
       route.road_ids.forEach((roadId, index) => {
         const road = roadById(roadId);
@@ -1540,30 +1564,44 @@
       if (!route) return;
       const from = nodeById(route.node_ids[index]);
       const to = nodeById(route.node_ids[index + 1]);
-      if (!from || !to) return;
-      const geometry = await routeGeometry(route);
-      const findNearestIndex = (target, startIndex) => {
-        let nearestIndex = startIndex;
-        let nearestDistance = Infinity;
-        for (let pointIndex = startIndex; pointIndex < geometry.length; pointIndex += 1) {
-          const distance = distanceMeters(geometry[pointIndex], target);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestIndex = pointIndex;
+      let points;
+      const segment = route.segments[index];
+      if (state.graphSource === 'osm' && segment?.geometry?.length > 1) {
+        points = segment.geometry;
+      } else {
+        if (!from || !to) return;
+        const geometry = await routeGeometry(route);
+        const findNearestIndex = (target, startIndex) => {
+          let nearestIndex = startIndex;
+          let nearestDistance = Infinity;
+          for (let pointIndex = startIndex; pointIndex < geometry.length; pointIndex += 1) {
+            const distance = distanceMeters(geometry[pointIndex], target);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearestIndex = pointIndex;
+            }
           }
-        }
-        return nearestIndex;
-      };
-      const fromIndex = findNearestIndex([from.lat, from.lng], 0);
-      const toIndex = findNearestIndex([to.lat, to.lng], fromIndex);
-      const points = toIndex > fromIndex
-        ? geometry.slice(fromIndex, toIndex + 1)
-        : [[from.lat, from.lng], [to.lat, to.lng]];
+          return nearestIndex;
+        };
+        const fromIndex = findNearestIndex([from.lat, from.lng], 0);
+        const toIndex = findNearestIndex([to.lat, to.lng], fromIndex);
+        points = toIndex > fromIndex
+          ? geometry.slice(fromIndex, toIndex + 1)
+          : [[from.lat, from.lng], [to.lat, to.lng]];
+      }
       if (state.routes[state.selectedRoute] !== route || !points.length) return;
       highlightLayer.clearLayers();
       L.polyline(points, { color: '#fff', weight: 14, opacity: 1 }).addTo(highlightLayer);
       L.polyline(points, { color: '#0b57d0', weight: 8, opacity: 1 }).addTo(highlightLayer);
-      map.fitBounds(L.latLngBounds(points).pad(.5), { maxZoom: 16 });
+      const panel = document.getElementById('result-panel');
+      const bottomPadding = panel.classList.contains('visible')
+        ? Math.min(panel.offsetHeight + 36, map.getSize().y * 0.65)
+        : 16;
+      map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: [18, 18],
+        paddingBottomRight: [18, bottomPadding],
+        maxZoom: 16
+      });
     }
 
     function renderResult() {
@@ -2173,7 +2211,11 @@
     }
 
     async function loadMapData() {
-      const data = await requestJson('/roads');
+      const [data, health] = await Promise.all([
+        requestJson('/roads?classes=highway,main,street'),
+        requestJson('/health')
+      ]);
+      state.graphSource = health.source || 'sample';
       state.nodes = data.nodes;
       state.roads = data.edges;
       state.nodes.forEach(node => {

@@ -1,6 +1,6 @@
 # SafeRoute
 
-SafeRoute is a small incident-aware routing API and browser map for a sample Lahore road network. It recalculates shortest routes from current SQLite incidents on every request. It is a hackathon demo, not an operational emergency navigation service.
+SafeRoute is an incident-aware routing API and browser map for Lahore. It can load a cached OpenStreetMap road graph or the original small sample graph, and recalculates routes from current SQLite incidents on every request. It is a hackathon demo, not an operational emergency navigation service.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ flowchart LR
     API --> Routing[Incident penalties and alternatives]
     Routing --> Graph[In-memory road graph / Dijkstra]
     Routing --> DB[(SQLite incident database)]
-    Graph --> JSON[data/roads.json]
+    Graph --> Cache[OSM gzip cache or sample JSON]
 ```
 
 ## Setup and run
@@ -21,10 +21,15 @@ Requires Python 3.11+.
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python scripts/build_osm_graph.py
 uvicorn app.main:app --reload
 ```
 
-The API is at `http://127.0.0.1:8000`, Swagger UI at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), and the map at [http://127.0.0.1:8000/map](http://127.0.0.1:8000/map). The first startup creates `saferoute.db` and seeds two active sample incidents. Set `SAFEROUTE_SEED_DEMO=false` to disable demo seeding.
+The build command downloads and caches OSM data once; the app does not need internet access to load the graph. The API is at `http://127.0.0.1:8000`, Swagger UI at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), and the map at [http://127.0.0.1:8000/map](http://127.0.0.1:8000/map). The first startup creates `saferoute.db` and seeds two active demo incidents. Set `SAFEROUTE_SEED_DEMO=false` to disable demo seeding.
+
+To run against the original sample network instead, set `$env:GRAPH_SOURCE="sample"` in PowerShell before starting Uvicorn. The default is `GRAPH_SOURCE=osm`. `tests/conftest.py` selects sample mode so tests never download data.
+
+On serverless hosting such as Vercel, SQLite incidents use temporary storage and may reset between deployments or instances. Use Render or Railway with persistent storage if incident persistence is required.
 
 Run tests:
 
@@ -72,17 +77,29 @@ curl.exe -X DELETE http://127.0.0.1:8000/incidents/1
 # Calculate a route with the legacy defaults
 curl.exe -X POST http://127.0.0.1:8000/route -H "Content-Type: application/json" -d "{\"origin\":\"liberty\",\"destination\":\"gpo\",\"alternatives\":2}"
 
+# Calculate a route from GPS coordinates (each point snaps to a junction within 300 m)
+curl.exe -X POST http://127.0.0.1:8000/route -H "Content-Type: application/json" -d "{\"origin_lat\":31.5115,\"origin_lng\":74.3440,\"destination_lat\":31.5658,\"destination_lng\":74.3141,\"alternatives\":1}"
+
 # Choose a vehicle and allow or exclude streets
 curl.exe -X POST http://127.0.0.1:8000/route -H "Content-Type: application/json" -d "{\"origin\":\"liberty\",\"destination\":\"gpo\",\"vehicle\":\"fire_truck\",\"allow_streets\":false}"
 
 # List nearby reachable intersections ranked by travel time
 curl.exe "http://127.0.0.1:8000/places/nearest?origin=liberty&vehicle=motorcycle&allow_streets=true"
 
+# Find nearby places from a coordinate
+curl.exe "http://127.0.0.1:8000/places/nearest?origin_lat=31.5115&origin_lng=74.3440"
+
 # Check whether a destination fits a time budget (vehicle and street options are optional)
 curl.exe -X POST http://127.0.0.1:8000/route/time-budget -H "Content-Type: application/json" -d "{\"origin\":\"liberty\",\"destination\":\"gpo\",\"minutes_available\":15,\"vehicle\":\"ambulance\",\"allow_streets\":true,\"alternatives\":3}"
 
 # List intersections reachable within a time budget
 curl.exe "http://127.0.0.1:8000/reachable?origin=liberty&minutes=10&vehicle=ambulance&allow_streets=true"
+
+# Request a viewport and include local streets
+curl.exe "http://127.0.0.1:8000/roads?bbox=31.50,74.30,31.57,74.36&classes=highway,main,street"
+
+# Report an incident by GPS coordinate (snaps to a road within 200 m)
+curl.exe -X POST http://127.0.0.1:8000/incidents -H "Content-Type: application/json" -d "{\"lat\":31.5115,\"lng\":74.3440,\"type\":\"closure\",\"severity\":5,\"description\":\"Road closed near Liberty Chowk\"}"
 ```
 
 ### Full demo flow
@@ -120,7 +137,7 @@ Run `python scripts/check_graph.py` to print unusually long links, low-degree in
 
 ## Road classes and street travelability
 
-Each sample road has a `road_class` (`highway`, `main`, or `street`), a `width_class` (`narrow`, `medium`, or `wide`), and optionally a speed limit. If a speed limit is not set, the configured class speed is used.
+Each road has a `road_class` (`highway`, `main`, or `street`), a `width_class` (`narrow`, `medium`, or `wide`), and optionally a speed limit. If a speed limit is not set, the configured class speed is used.
 
 Estimated edge time is:
 
@@ -147,7 +164,21 @@ Vehicle profiles (width order is narrow < medium < wide):
 | Car | Narrow | 1.0 | Applies |
 | Motorcycle | Narrow | 1.1 | Ignored; closures still block |
 
-`allow_streets=false` excludes every street-class road. `/places/nearest` ranks reachable sample intersections by the same estimated travel time and accepts the same vehicle and street options. The demo has no separate POI catalogue, so its nearby-place cards are intersections from the road graph. Road classes, widths, speed limits, and speeds are approximate; assumed speeds do not account for live traffic, weather, or road conditions. `data/roads.json` includes a note about this sample data.
+`allow_streets=false` excludes every street-class road. `/places/nearest` ranks snapped places by the same estimated travel time and accepts the same vehicle and street options. In sample mode it ranks the bundled sample places. Road classes, widths, speed limits, and speeds are approximate; assumed speeds do not account for live traffic, weather, or road conditions.
+
+## Real road data (OpenStreetMap)
+
+The default app graph is loaded from `data/osm_graph.json.gz` and `data/osm_places.json`; neither file requires an internet connection at runtime. Build or refresh these caches with:
+
+```powershell
+python scripts/build_osm_graph.py
+```
+
+The default bounding box is south `31.48`, west `74.27`, north `31.60`, east `74.40`, configured in `app/config.py`. The importer requests routable roads and selected public places from Overpass, merges pass-through road points while retaining their polylines, and snaps places to nearby junctions. If Overpass times out, the script retries through a second public endpoint and suggests a smaller box if retries fail.
+
+Data from OpenStreetMap contributors (ODbL).
+
+OSM coverage and tags can be incomplete or outdated. Speeds are assumed when no numeric `maxspeed` is available; there is no live traffic, verified closure feed, or guarantee that a mapped road is currently passable. The graph and map response are capped to keep this student demo responsive.
 
 ## Time budget and reachable area
 
@@ -163,8 +194,8 @@ Import `http://127.0.0.1:8000/openapi.json` into Postman using **Import → Link
 
 ## Assumptions and limitations
 
-- The 22 intersections (including UET Lahore, Punjab University / Quaid-e-Azam Campus, and FC College) and road links are approximate demonstration data, not authoritative mapping data.
-- The road graph is loaded into memory at process startup; restart the service after editing `data/roads.json`.
+- Sample mode's 22 intersections (including UET Lahore, Punjab University / Quaid-e-Azam Campus, and FC College) and links are approximate demonstration data, not authoritative mapping data.
+- The selected road graph is loaded into memory at process startup; rebuild the OSM cache or restart the service after changing graph data.
 - SQLite stores incident reports locally in `saferoute.db`; this demo does not include authentication or concurrent production deployment hardening.
 - The map uses Leaflet and OpenStreetMap tiles via public CDNs/services and requires internet access to display them.
 - The browser sends location coordinates to SafeRoute for nearest-intersection lookup, intersection-search text to SafeRoute's local node search, and place-search text to Nominatim. No other personal data is sent.

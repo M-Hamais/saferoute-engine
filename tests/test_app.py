@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.graph import Edge, Node, RoadGraph
 from app.main import app
+import app.main as main_module
 from app.models import Incident
 from app.routing import incident_costs
 
@@ -390,3 +391,56 @@ def test_time_budget_and_reachable_reject_invalid_minutes(client):
     assert _budget_request(client, 0).status_code == 422
     assert _budget_request(client, 241).status_code == 422
     assert client.get("/reachable?origin=liberty&minutes=0").status_code == 422
+
+
+def test_database_startup_failure_is_logged_and_nonfatal(monkeypatch):
+    monkeypatch.setattr(main_module, "database_initialized_ok", False)
+    monkeypatch.setattr(main_module, "last_startup_error", None)
+
+    def fail_initialization():
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(main_module, "initialize_database", fail_initialization)
+    main_module.startup()
+    assert main_module.database_initialized_ok is False
+    assert "Database initialization failed" in main_module.last_startup_error
+
+
+def test_health_stays_available_when_graph_is_missing(client, monkeypatch):
+    class HealthyConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def execute(self, _statement):
+            return None
+
+    monkeypatch.setattr(main_module.engine, "connect", lambda: HealthyConnection())
+    monkeypatch.setattr(main_module, "last_startup_error", "Road graph failed to load")
+    monkeypatch.setattr(app.state, "road_graph", None)
+
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "degraded",
+        "database_ok": True,
+        "source": "sample",
+        "graph_source": "sample",
+        "nodes": 0,
+        "edges": 0,
+        "places": 0,
+        "last_startup_error": "Road graph failed to load",
+    }
+
+
+def test_health_reports_database_failure_without_crashing(client, monkeypatch):
+    def fail_connection():
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(main_module.engine, "connect", fail_connection)
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["database_ok"] is False
+    assert "Database health check failed" in response.json()["last_startup_error"]

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.config import VEHICLE_PROFILES
+from app.config import MAX_REACHABLE_POINTS, VEHICLE_PROFILES
 from app.database import get_db
 from app.graph import RoadGraph, get_graph
 from app.routing import (
@@ -23,20 +23,57 @@ from app.schemas import (
 router = APIRouter(tags=["routing"])
 
 
+def _resolve_location(
+    graph: RoadGraph,
+    node_id: str | None,
+    lat: float | None,
+    lng: float | None,
+) -> tuple[str, dict]:
+    if node_id is not None:
+        node = graph.nodes.get(node_id)
+        if node is None:
+            raise HTTPException(status_code=404, detail=f"Unknown node id: {node_id}")
+        return node.id, {
+            "original_point": None,
+            "snapped_node": {
+                "id": node.id, "name": node.name, "lat": node.lat, "lng": node.lng,
+            },
+            "snap_distance_m": 0.0,
+        }
+
+    match = graph.snap_to_node(lat, lng)
+    if match is None:
+        raise HTTPException(
+            status_code=422,
+            detail="No road within 300 m of this point",
+        )
+    node, distance_m = match
+    return node.id, {
+        "original_point": {"lat": lat, "lng": lng},
+        "snapped_node": {
+            "id": node.id, "name": node.name, "lat": node.lat, "lng": node.lng,
+        },
+        "snap_distance_m": round(distance_m, 1),
+    }
+
+
 @router.post("/route", response_model=RouteResponse, summary="Calculate an incident-aware route")
 def get_route(
     payload: RouteRequest,
     db: Session = Depends(get_db),
     graph: RoadGraph = Depends(get_graph),
 ) -> dict:
-    for node_id in (payload.origin, payload.destination):
-        if node_id not in graph.nodes:
-            raise HTTPException(status_code=404, detail=f"Unknown node id: {node_id}")
+    origin, origin_snap = _resolve_location(
+        graph, payload.origin, payload.origin_lat, payload.origin_lng
+    )
+    destination, destination_snap = _resolve_location(
+        graph, payload.destination, payload.destination_lat, payload.destination_lng
+    )
     result = calculate_routes(
         graph,
         db,
-        payload.origin,
-        payload.destination,
+        origin,
+        destination,
         payload.alternatives,
         payload.vehicle,
         payload.allow_streets,
@@ -46,7 +83,11 @@ def get_route(
             status_code=409,
             detail="No route is available because all connecting roads are blocked",
         )
-    return result
+    return {
+        **result,
+        "origin_snap": origin_snap,
+        "destination_snap": destination_snap,
+    }
 
 
 @router.post(
@@ -59,13 +100,16 @@ def get_time_budget(
     db: Session = Depends(get_db),
     graph: RoadGraph = Depends(get_graph),
 ) -> dict:
-    for node_id in (payload.origin, payload.destination):
-        if node_id not in graph.nodes:
-            raise HTTPException(status_code=404, detail=f"Unknown node id: {node_id}")
+    origin, origin_snap = _resolve_location(
+        graph, payload.origin, payload.origin_lat, payload.origin_lng
+    )
+    destination, destination_snap = _resolve_location(
+        graph, payload.destination, payload.destination_lat, payload.destination_lng
+    )
 
     incidents = active_incidents(db)
     choices = calculate_routes_with_incidents(
-        graph, payload.origin, payload.destination, payload.alternatives,
+        graph, origin, destination, payload.alternatives,
         incidents, payload.vehicle, payload.allow_streets,
     )
     if choices is None:
@@ -119,7 +163,7 @@ def get_time_budget(
     vehicle_options = []
     for vehicle in VEHICLE_PROFILES:
         vehicle_route = calculate_routes_with_incidents(
-            graph, payload.origin, payload.destination, 0,
+            graph, origin, destination, 0,
             incidents, vehicle, payload.allow_streets, include_comparison=False,
         )
         if vehicle_route is None:
@@ -151,7 +195,7 @@ def get_time_budget(
 
         if not payload.allow_streets:
             with_streets = calculate_routes_with_incidents(
-                graph, payload.origin, payload.destination, 0,
+                graph, origin, destination, 0,
                 incidents, payload.vehicle, True, include_comparison=False,
             )
             if with_streets is not None:
@@ -162,7 +206,7 @@ def get_time_budget(
                     )
 
         no_incident_route = calculate_routes_with_incidents(
-            graph, payload.origin, payload.destination, 0,
+            graph, origin, destination, 0,
             [], payload.vehicle, payload.allow_streets, include_comparison=False,
         )
         if no_incident_route is not None:
@@ -187,6 +231,8 @@ def get_time_budget(
         "fastest_route": fastest_route,
         "vehicle_options": vehicle_options,
         "suggestions": suggestions,
+        "origin_snap": origin_snap,
+        "destination_snap": destination_snap,
     }
 
 
@@ -196,15 +242,25 @@ def get_time_budget(
     summary="Find intersections reachable within a time budget",
 )
 def get_reachable_nodes(
-    origin: str = Query(..., examples=["liberty"]),
+    origin: str | None = Query(default=None, examples=["liberty"]),
+    origin_lat: float | None = Query(default=None, ge=-90, le=90),
+    origin_lng: float | None = Query(default=None, ge=-180, le=180),
     minutes: float = Query(..., gt=0, le=240, examples=[10]),
     vehicle: VehicleType = Query(default="ambulance", examples=["ambulance"]),
     allow_streets: bool = Query(default=True, examples=[True]),
     db: Session = Depends(get_db),
     graph: RoadGraph = Depends(get_graph),
 ) -> dict:
-    if origin not in graph.nodes:
-        raise HTTPException(status_code=404, detail=f"Unknown node id: {origin}")
+    if (origin is None) == (origin_lat is None and origin_lng is None):
+        raise HTTPException(
+            status_code=422,
+            detail="Provide origin as a node id or both origin_lat and origin_lng",
+        )
+    if origin is not None and (origin_lat is not None or origin_lng is not None):
+        raise HTTPException(status_code=422, detail="Provide origin or coordinates, not both")
+    if origin is None and (origin_lat is None or origin_lng is None):
+        raise HTTPException(status_code=422, detail="Both origin_lat and origin_lng are required")
+    origin, origin_snap = _resolve_location(graph, origin, origin_lat, origin_lng)
 
     costs, blocked = incident_costs(active_incidents(db), graph, vehicle, allow_streets)
     distances, _ = graph.shortest_paths(origin, costs=costs, blocked=blocked)
@@ -222,6 +278,14 @@ def get_reachable_nodes(
                 "_seconds": seconds,
             })
     farthest = max(reachable_nodes, key=lambda node: node["_seconds"])
+    reachable_nodes.sort(key=lambda node: (node["_seconds"], node["name"]))
+    if len(reachable_nodes) > MAX_REACHABLE_POINTS:
+        last_index = len(reachable_nodes) - 1
+        indices = {
+            round(index * last_index / (MAX_REACHABLE_POINTS - 1))
+            for index in range(MAX_REACHABLE_POINTS)
+        }
+        reachable_nodes = [node for index, node in enumerate(reachable_nodes) if index in indices]
     nodes = [
         {key: value for key, value in node.items() if key != "_seconds"}
         for node in sorted(
@@ -235,4 +299,5 @@ def get_reachable_nodes(
         "farthest_reachable_node": {
             key: value for key, value in farthest.items() if key != "_seconds"
         },
+        "origin_snap": origin_snap,
     }

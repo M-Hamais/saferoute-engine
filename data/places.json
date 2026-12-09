@@ -1,0 +1,65 @@
+[
+  {
+    "osm_id": "sample:hospital-1",
+    "name": "Lahore General Hospital",
+    "category": "hospital",
+    "lat": 31.483,
+    "lng": 74.326,
+    "node_id": "model-town",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:hospital-2",
+    "name": "Services Hospital",
+    "category": "hospital",
+    "lat": 31.548,
+    "lng": 74.332,
+    "node_id": "jail",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:police-1",
+    "name": "Liberty Police Station",
+    "category": "police",
+    "lat": 31.5115,
+    "lng": 74.344,
+    "node_id": "liberty",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:pharmacy-1",
+    "name": "Main Boulevard Pharmacy",
+    "category": "pharmacy",
+    "lat": 31.520,
+    "lng": 74.330,
+    "node_id": "kalma",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:fuel-1",
+    "name": "Canal Bank Fuel Station",
+    "category": "fuel",
+    "lat": 31.530,
+    "lng": 74.350,
+    "node_id": "canal",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:food-1",
+    "name": "Gaddafi Stadium Cafe",
+    "category": "food",
+    "lat": 31.5134,
+    "lng": 74.3331,
+    "node_id": "gaddafi",
+    "snap_distance_m": 0
+  },
+  {
+    "osm_id": "sample:shop-1",
+    "name": "Mall Road Market",
+    "category": "shop",
+    "lat": 31.5658,
+    "lng": 74.3141,
+    "node_id": "gpo",
+    "snap_distance_m": 0
+  }
+]

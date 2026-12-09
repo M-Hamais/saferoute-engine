@@ -102,21 +102,60 @@ def _route_data(
         graph.nodes[node_ids[0]], graph.nodes[node_ids[-1]]
     )
     route_distance = sum(edge.distance_km for edge in edges)
+    segments = []
+    route_geometry: list[list[float]] = []
+    for index, edge in enumerate(edges):
+        points = list(graph.geometry_for(edge))
+        if edge.from_node != node_ids[index]:
+            points.reverse()
+        segment_geometry = [[lat, lng] for lat, lng in points]
+        if route_geometry and segment_geometry:
+            route_geometry.extend(segment_geometry[1:])
+        else:
+            route_geometry.extend(segment_geometry)
+        segments.append({
+            "road_id": edge.id,
+            "name": edge.name,
+            "road_class": edge.road_class,
+            "width_class": edge.width_class,
+            "distance_km": round(edge.distance_km, 3),
+            "time_seconds": round(costs[edge.id], 1),
+            "geometry": segment_geometry,
+        })
+    if not route_geometry:
+        node = graph.nodes[node_ids[0]]
+        route_geometry = [[node.lat, node.lng]]
+
+    steps = []
+    for segment_index, segment in enumerate(segments):
+        if steps and steps[-1]["name"] == segment["name"]:
+            steps[-1]["distance_km"] = round(
+                steps[-1]["distance_km"] + segment["distance_km"], 3
+            )
+            steps[-1]["time_seconds"] = round(
+                steps[-1]["time_seconds"] + segment["time_seconds"], 1
+            )
+            steps[-1]["geometry"].extend(segment["geometry"][1:])
+        else:
+            steps.append({
+                "first_segment_index": segment_index,
+                "name": segment["name"],
+                "road_class": segment["road_class"],
+                "distance_km": segment["distance_km"],
+                "time_seconds": segment["time_seconds"],
+                "geometry": list(segment["geometry"]),
+            })
+    for step in steps:
+        step["instruction"] = (
+            f"Continue on {step['name']} for {step['distance_km']:.1f} km"
+        )
     return {
         "node_ids": node_ids,
         "node_names": [graph.nodes[node_id].name for node_id in node_ids],
         "road_ids": [edge.id for edge in edges],
-        "segments": [
-            {
-                "road_id": edge.id,
-                "name": edge.name,
-                "road_class": edge.road_class,
-                "width_class": edge.width_class,
-                "distance_km": round(edge.distance_km, 3),
-                "time_seconds": round(costs[edge.id], 1),
-            }
-            for edge in edges
-        ],
+        "geometry": route_geometry,
+        "segments": segments,
+        "steps": steps,
         "total_distance_km": round(route_distance, 3),
         "straight_line_km": round(straight_line, 3),
         "detour_factor": round(
@@ -151,15 +190,33 @@ def _comparison(
     graph: RoadGraph,
     origin: str,
     destination: str,
-    incidents: list[Incident],
     vehicle: str,
+    current_result: tuple[list[str], list[Edge], float],
+    costs: dict[str, float],
+    base_blocked: set[str],
+    allow_streets: bool,
 ) -> dict:
-    street_result, street_costs, _ = _find_path(
-        graph, origin, destination, incidents, vehicle, True
-    )
-    main_result, main_costs, _ = _find_path(
-        graph, origin, destination, incidents, vehicle, False
-    )
+    street_ids = {edge.id for edge in graph.edges if edge.road_class == "street"}
+    if allow_streets:
+        street_result = current_result
+        street_costs = costs
+        main_result = graph.shortest_path(
+            origin,
+            destination,
+            costs=costs,
+            blocked=base_blocked | street_ids,
+        )
+        main_costs = costs
+    else:
+        main_result = current_result
+        main_costs = costs
+        street_result = graph.shortest_path(
+            origin,
+            destination,
+            costs=costs,
+            blocked=base_blocked,
+        )
+        street_costs = costs
     street_seconds = (
         sum(street_costs[edge.id] for edge in street_result[1])
         if street_result else None
@@ -220,13 +277,22 @@ def calculate_routes_with_incidents(
     include_comparison: bool = True,
 ) -> dict | None:
     """Calculate route choices using one consistent snapshot of active incidents."""
-    result, costs, blocked = _find_path(
-        graph, origin, destination, incidents, vehicle, allow_streets
-    )
+    costs, base_blocked = incident_costs(incidents, graph, vehicle, True)
+    blocked = set(base_blocked)
+    if not allow_streets:
+        blocked.update(edge.id for edge in graph.edges if edge.road_class == "street")
+    result = graph.shortest_path(origin, destination, costs=costs, blocked=blocked)
     if result is None:
         return None
 
-    baseline, _, _ = _find_path(graph, origin, destination, [], vehicle, allow_streets)
+    baseline_costs, baseline_blocked = incident_costs([], graph, vehicle, True)
+    if not allow_streets:
+        baseline_blocked.update(
+            edge.id for edge in graph.edges if edge.road_class == "street"
+        )
+    baseline = graph.shortest_path(
+        origin, destination, costs=baseline_costs, blocked=baseline_blocked
+    )
     baseline_ids = baseline[0] if baseline else []
     node_ids, edges, _ = result
     best = _route_data(
@@ -267,7 +333,16 @@ def calculate_routes_with_incidents(
         "alternatives": alternatives,
     }
     if include_comparison:
-        response["comparison"] = _comparison(graph, origin, destination, incidents, vehicle)
+        response["comparison"] = _comparison(
+            graph,
+            origin,
+            destination,
+            vehicle,
+            result,
+            costs,
+            base_blocked,
+            allow_streets,
+        )
     return response
 
 
@@ -284,6 +359,32 @@ def nearest_places(
     costs, blocked = incident_costs(incidents, graph, vehicle, allow_streets)
     distances, previous = graph.shortest_paths(origin, costs=costs, blocked=blocked)
     places = []
+    if graph.places:
+        for place in graph.places:
+            node_id = place["node_id"]
+            if node_id not in graph.nodes or node_id == origin:
+                continue
+            result = graph.path_from_predecessors(origin, node_id, distances, previous)
+            if result is None:
+                continue
+            _, edges, _ = result
+            seconds = distances[node_id]
+            places.append({
+                "node_id": node_id,
+                "name": place["name"],
+                "lat": place["lat"],
+                "lng": place["lng"],
+                "distance_km": round(sum(edge.distance_km for edge in edges), 3),
+                "total_time_seconds": round(seconds, 1),
+                "estimated_minutes": round(seconds / 60, 1),
+                "category": place.get("category"),
+                "snap_distance_m": place.get("snap_distance_m"),
+            })
+        return sorted(
+            places,
+            key=lambda place: place["total_time_seconds"],
+        )[:limit]
+
     for node_id, node in graph.nodes.items():
         if node_id == origin:
             continue

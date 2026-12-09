@@ -1,0 +1,61 @@
+{
+  "elements": [
+    {
+      "type": "way",
+      "id": 100,
+      "nodes": [1, 2, 3],
+      "tags": {"highway": "primary", "name": "One Way Road", "oneway": "-1"},
+      "geometry": [
+        {"lat": 31.5000, "lon": 74.3000},
+        {"lat": 31.5008, "lon": 74.3000},
+        {"lat": 31.5016, "lon": 74.3000}
+      ]
+    },
+    {
+      "type": "way",
+      "id": 101,
+      "nodes": [3, 30, 31, 4],
+      "tags": {"highway": "residential", "name": "Shared Street", "lanes": "2"},
+      "geometry": [
+        {"lat": 31.5016, "lon": 74.3000},
+        {"lat": 31.5020, "lon": 74.3000},
+        {"lat": 31.5024, "lon": 74.3000},
+        {"lat": 31.5028, "lon": 74.3000}
+      ]
+    },
+    {
+      "type": "way",
+      "id": 102,
+      "nodes": [3, 5],
+      "tags": {"highway": "tertiary", "name:en": "Canal Road"},
+      "geometry": [
+        {"lat": 31.5016, "lon": 74.3000},
+        {"lat": 31.5016, "lon": 74.3030}
+      ]
+    },
+    {
+      "type": "way",
+      "id": 103,
+      "nodes": [10, 11, 12, 13, 14, 15],
+      "tags": {"highway": "trunk", "name": "Long Road"},
+      "geometry": [
+        {"lat": 31.5100, "lon": 74.3000},
+        {"lat": 31.5110, "lon": 74.3000},
+        {"lat": 31.5120, "lon": 74.3000},
+        {"lat": 31.5130, "lon": 74.3000},
+        {"lat": 31.5140, "lon": 74.3000},
+        {"lat": 31.5150, "lon": 74.3000}
+      ]
+    },
+    {
+      "type": "way",
+      "id": 104,
+      "nodes": [2, 6],
+      "tags": {"highway": "secondary_link", "name": "Second Link"},
+      "geometry": [
+        {"lat": 31.5008, "lon": 74.3000},
+        {"lat": 31.5008, "lon": 74.3010}
+      ]
+    }
+  ]
+}
