@@ -71,7 +71,7 @@
       white-space: nowrap;
     }
     .location-button { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; }
-    .location-button:hover, .pick-button:hover { background: #eef4ff; }
+    .location-button:hover, .demo-button:hover, .pick-button:hover { background: #eef4ff; }
     .picker { position: relative; }
     .picker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
     .search-shell { position: relative; display: flex; min-width: 0; }
@@ -220,6 +220,7 @@
       text-align: left;
     }
     .nearby-place:hover { background: #f4f8ff; }
+    .nearby-place.selected { border-color: var(--blue); background: #eef4ff; }
     .nearby-place-name { font-size: 13px; font-weight: 600; }
     .nearby-place-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
     .section-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
@@ -276,6 +277,18 @@
     .incident-accident { color: #e8710a; background: white; }
     .incident-obstruction { color: #b88600; background: white; }
     .leaflet-div-icon { background: transparent; border: 0; }
+    .place-pin {
+      display: grid; place-items: center; width: 32px; height: 32px;
+      border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 5px #0006;
+      color: #fff; font-size: 18px; font-weight: 800;
+    }
+    .place-pin-hospital { background: #d93025; }
+    .place-pin-police { background: #1a73e8; }
+    .place-pin-fire_station { background: #e8710a; }
+    .place-pin-pharmacy { background: #188038; }
+    .place-pin-fuel { background: #6f42c1; }
+    .place-pin-food { background: #c26b13; }
+    .place-pin-shop { background: #536273; }
     .you-are-here { position: relative; display: block; width: 20px; height: 20px; }
     .you-are-here::before, .you-are-here::after {
       position: absolute;
@@ -322,7 +335,7 @@
     .route-inputs { display: grid; gap: 7px; }
     .field-heading { margin-bottom: 4px; }
     .field-heading .field-label, .route-inputs > .field-label { margin: 0; font-size: 11px; }
-    .location-button, .pick-button {
+    .location-button, .demo-button, .pick-button {
       display: inline-grid; place-items: center; width: 31px; min-height: 31px;
       margin: 0; padding: 0; border-radius: 7px; font-size: 15px;
     }
@@ -471,6 +484,7 @@
             <label class="field-label" for="origin-search">From</label>
             <div>
               <button type="button" class="location-button" id="use-location" title="Use my current location" aria-label="Use my current location">◎</button>
+              <button type="button" class="demo-button" id="demo-location" title="Use a demo start near Liberty Chowk" aria-label="Use demo location">D</button>
               <button type="button" class="pick-button" id="origin-pick" title="Pick start on map" aria-label="Pick start on map">⌖</button>
             </div>
           </div>
@@ -633,7 +647,7 @@
       incidents: [],
       routes: [],
       origin: { lat: null, lng: null, nodeId: null, label: '' },
-      destination: { lat: null, lng: null, nodeId: null, label: '' },
+      destination: { lat: null, lng: null, nodeId: null, label: '', placeId: null },
       locationVersions: { origin: 0, destination: 0 },
       selectedRoute: 0,
       toastTimer: null,
@@ -652,6 +666,9 @@
       countdownRouteMinutes: 0,
       countdownBudgetMinutes: 0,
       quickPlaceVersion: 0,
+      quickFindCategory: null,
+      quickFindPlaces: [],
+      quickFindReason: '',
       lastNominatimAt: 0,
       pickDotsTimer: null,
       pickDotsVersion: 0,
@@ -777,10 +794,27 @@
       return Boolean(location && location.nodeId);
     }
 
+    function clearQuickFindSelection() {
+      state.quickFindCategory = null;
+      state.quickFindPlaces = [];
+      state.quickFindReason = '';
+      state.quickPlaceVersion += 1;
+      document.querySelectorAll('.emergency-tool').forEach(button => {
+        button.classList.remove('active');
+        button.setAttribute('aria-pressed', 'false');
+      });
+      document.getElementById('quick-find-label').textContent = 'Quick find';
+      document.getElementById('place-results').classList.remove('visible');
+      placeLayer.clearLayers();
+    }
+
     function clearLocationState(field) {
       state.locationVersions[field] += 1;
+      if (field === 'destination' && state.quickFindCategory) clearQuickFindSelection();
       if (!hasLocation(state[field])) return;
-      state[field] = { lat: null, lng: null, nodeId: null, label: '' };
+      state[field] = field === 'destination'
+        ? { lat: null, lng: null, nodeId: null, label: '', placeId: null }
+        : { lat: null, lng: null, nodeId: null, label: '' };
       console.debug(`SafeRoute ${field} location changed`, { ...state[field] });
       clearBudgetPlan();
       state.quickPlaceVersion += 1;
@@ -789,7 +823,10 @@
       placeLayer.clearLayers();
     }
 
-    function setLocation(field, location, note = '', displayValue) {
+    function setLocation(field, location, note = '', displayValue, options = {}) {
+      if (field === 'destination' && state.quickFindCategory && !options.preserveQuickFind) {
+        clearQuickFindSelection();
+      }
       const next = location
         ? {
             lat: Number(location.lat),
@@ -798,6 +835,9 @@
             label: String(location.label || location.name || '')
           }
         : { lat: null, lng: null, nodeId: null, label: '' };
+      if (field === 'destination') {
+        next.placeId = location ? location.placeId || location.place_id || null : null;
+      }
       state[field] = next;
       state.locationVersions[field] += 1;
       console.debug(`SafeRoute ${field} location changed`, { ...next });
@@ -813,15 +853,30 @@
       elements.clear.style.display = hasLocation(next) ? 'block' : 'none';
       closeSuggestions(field);
       updatePickDots();
+      if (
+        field === 'origin'
+        && hasLocation(next)
+        && state.quickFindCategory
+        && !options.suppressQuickFindRefresh
+      ) {
+        const category = state.quickFindCategory;
+        const version = state.locationVersions.origin;
+        setTimeout(() => {
+          if (state.locationVersions.origin === version && state.quickFindCategory === category) {
+            searchEmergencyPlaces(category, { originChanged: true });
+          }
+        }, 0);
+      }
     }
 
-    function setLocationFromPoint(field, lat, lng, node, label, note = '') {
+    function setLocationFromPoint(field, lat, lng, node, label, note = '', options = {}) {
       setLocation(field, {
         lat,
         lng,
         nodeId: node.id,
-        label: label || node.name
-      }, note, label || node.name);
+        label: label || node.name,
+        placeId: node.placeId || node.place_id || null
+      }, note, label || node.name, options);
     }
 
     function closeSuggestions(field) {
@@ -832,7 +887,7 @@
       elements.input.setAttribute('aria-expanded', 'false');
     }
 
-    function setPickerNode(field, node, note = '', point = node) {
+    function setPickerNode(field, node, note = '', point = node, options = {}) {
       if (!node) {
         setLocation(field, null);
         return;
@@ -841,8 +896,9 @@
         lat: point.lat,
         lng: point.lng,
         nodeId: node.id,
-        label: node.name
-      }, note, node.name);
+        label: node.name,
+        placeId: node.placeId || null
+      }, note, node.name, options);
     }
 
     function clearPicker(field) {
@@ -1192,68 +1248,97 @@
       button.innerHTML = '<span aria-hidden="true">◎</span>';
     }
 
-    function useCurrentLocation() {
-      const button = document.getElementById('use-location');
-      if (!navigator.geolocation) {
-        showStatus('This browser does not support location. Pick a start on the map or search instead.', 'error');
-        return;
-      }
-      button.disabled = true;
-      button.textContent = '…';
-      const requestVersion = ++state.locationVersions.origin;
-      locationLayer.clearLayers();
-      showStatus('', '');
-      try {
-        navigator.geolocation.getCurrentPosition(async position => {
-          if (requestVersion !== state.locationVersions.origin) {
-            resetLocationButton(button);
-            return;
-          }
-          const { latitude, longitude } = position.coords;
-          try {
-            const nearest = await nearestNode(latitude, longitude);
-            if (requestVersion !== state.locationVersions.origin) return;
-            if (!nearest.within_network) {
-              showStatus(
-                `You are outside the Lahore road network (${nearest.distance_km.toFixed(1)} km away). Pick a start on the map or search instead.`,
-                'error'
-              );
+    function useCurrentLocation(options = {}) {
+      return new Promise(resolve => {
+        const button = document.getElementById('use-location');
+        const quiet = Boolean(options.quiet);
+        const finish = (success, message = '', kind = 'error') => {
+          if (message && !quiet) showStatus(message, kind);
+          resetLocationButton(button);
+          resolve(success);
+        };
+        if (!navigator.geolocation) {
+          finish(false, 'This browser does not support location. Pick a start on the map or search instead.');
+          return;
+        }
+        button.disabled = true;
+        button.textContent = '…';
+        const requestVersion = ++state.locationVersions.origin;
+        locationLayer.clearLayers();
+        if (!quiet) showStatus('', '');
+        try {
+          navigator.geolocation.getCurrentPosition(async position => {
+            if (requestVersion !== state.locationVersions.origin) {
+              finish(false);
               return;
             }
-            const note = `Starting from the nearest intersection: ${nearest.name} (${nearest.distance_km.toFixed(1)} km away)`;
-            setPickerNode('origin', nearest, note, { lat: latitude, lng: longitude });
-            L.polyline([[latitude, longitude], [nearest.lat, nearest.lng]], {
-              color: '#1a73e8', weight: 2, opacity: .8, dashArray: '5 6'
-            }).addTo(locationLayer);
-            L.marker([latitude, longitude], {
-              icon: L.divIcon({
-                className: '',
-                html: '<span class="you-are-here"></span>',
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-              }),
-              keyboard: false
-            }).bindTooltip('You are here').addTo(locationLayer);
-            showStatus(note, 'info');
-          } catch (error) {
-            if (requestVersion !== state.locationVersions.origin) return;
-            showStatus(error.message, 'error');
-          } finally {
-            resetLocationButton(button);
+            const { latitude, longitude } = position.coords;
+            try {
+              const nearest = await nearestNode(latitude, longitude);
+              if (requestVersion !== state.locationVersions.origin) {
+                finish(false);
+                return;
+              }
+              if (!nearest.within_network) {
+                finish(false,
+                  `You are outside the Lahore road network (${nearest.distance_km.toFixed(1)} km away). Pick a start on the map or search instead.`);
+                return;
+              }
+              const note = `Starting from the nearest intersection: ${nearest.name} (${nearest.distance_km.toFixed(1)} km away)`;
+              setPickerNode('origin', nearest, note, { lat: latitude, lng: longitude }, {
+                suppressQuickFindRefresh: Boolean(options.suppressQuickFindRefresh)
+              });
+              L.polyline([[latitude, longitude], [nearest.lat, nearest.lng]], {
+                color: '#1a73e8', weight: 2, opacity: .8, dashArray: '5 6'
+              }).addTo(locationLayer);
+              L.marker([latitude, longitude], {
+                icon: L.divIcon({
+                  className: '',
+                  html: '<span class="you-are-here"></span>',
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                }),
+                keyboard: false
+              }).bindTooltip('You are here').addTo(locationLayer);
+              finish(true, note, 'info');
+            } catch (error) {
+              if (requestVersion !== state.locationVersions.origin) {
+                finish(false);
+                return;
+              }
+              finish(false, error.message);
+            }
+          }, error => {
+            if (requestVersion !== state.locationVersions.origin) {
+              finish(false);
+              return;
+            }
+            finish(false, locationErrorMessage(error));
+          }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+        } catch {
+          if (requestVersion === state.locationVersions.origin) {
+            finish(false, 'Location could not be requested. Check your browser permissions or pick a start on the map.');
+          } else {
+            finish(false);
           }
-        }, error => {
-          if (requestVersion !== state.locationVersions.origin) {
-            resetLocationButton(button);
-            return;
-          }
-          showStatus(locationErrorMessage(error), 'error');
-          resetLocationButton(button);
-        }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
-      } catch {
-        if (requestVersion === state.locationVersions.origin) {
-          showStatus('Location could not be requested. Check your browser permissions or pick a start on the map.', 'error');
-          resetLocationButton(button);
         }
+      });
+    }
+
+    async function useDemoLocation() {
+      const lat = 31.5115, lng = 74.3440;
+      try {
+        const nearest = await nearestNode(lat, lng);
+        if (nearest.distance_km > 0.3) {
+          throw new Error('No road within 300 m of the demo location.');
+        }
+        setPickerNode(
+          'origin', nearest, `Demo location near Liberty Chowk: ${nearest.name}`,
+          { lat, lng }
+        );
+        showStatus(`Demo start set near Liberty Chowk (${nearest.name}).`, 'info');
+      } catch (error) {
+        showStatus(error.message, 'error');
       }
     }
 
@@ -1410,12 +1495,12 @@
       }).filter(Boolean);
     }
 
-    function letterMarker(letter, color) {
+    function letterMarker(letter, color, size = 30) {
       return L.divIcon({
         className: '',
-        html: `<span class="route-letter" style="display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50%;background:${color};color:white;font:bold 14px sans-serif;box-shadow:0 1px 5px #0005">${letter}</span>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
+        html: `<span class="route-letter" style="display:grid;place-items:center;width:${size}px;height:${size}px;border:2px solid white;border-radius:50%;background:${color};color:white;font:bold 16px sans-serif;box-shadow:0 1px 5px #0005">${letter}</span>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
       });
     }
 
@@ -1819,7 +1904,7 @@
         : '';
       renderTabs();
       const banner = document.getElementById('changed-banner');
-      const reason = changedReason(route);
+      const reason = state.quickFindReason || changedReason(route);
       banner.textContent = reason;
       banner.style.display = reason ? 'inline' : 'none';
       renderSteps(route);
@@ -1832,6 +1917,7 @@
         document.getElementById('stop-countdown').hidden = true;
       }
       drawRoutes();
+      drawQuickFindPlaces();
       updatePanelHeight();
     }
 
@@ -1874,7 +1960,11 @@
         state.selectedRoute = 0;
         state.countdownRouteMinutes = Number(state.routes[0].estimated_minutes);
         renderResult();
-        loadNearbyPlaces();
+        if (state.quickFindCategory) {
+          renderPlaceCards(state.quickFindPlaces, `Nearby ${quickFindCategoryInfo(state.quickFindCategory).label}`, true);
+        } else {
+          loadNearbyPlaces();
+        }
         if (toastText) showToast(toastText);
         return true;
       } catch (error) {
@@ -2175,6 +2265,9 @@
     }
 
     async function rerunAfterIncident(toastText) {
+      if (state.quickFindCategory) {
+        return searchEmergencyPlaces(state.quickFindCategory, { incidentChanged: true, toastText });
+      }
       if (state.lastBudgetRequest) return planTimeBudget(toastText, true);
       return runDirections(toastText);
     }
@@ -2208,7 +2301,72 @@
       }
     }
 
-    function renderPlaceCards(places, title) {
+    function quickFindCategoryInfo(category) {
+      const aliases = {
+        'police station': 'police',
+        'fire station': 'fire_station',
+        'fuel station': 'fuel',
+        restaurant: 'food'
+      };
+      const key = aliases[category] || category;
+      const details = {
+        hospital: { label: 'hospital', symbol: '✚', button: 'hospital' },
+        police: { label: 'police', symbol: '⛨', button: 'police station' },
+        fire_station: { label: 'fire station', symbol: '🔥', button: 'fire station' },
+        pharmacy: { label: 'pharmacy', symbol: '✚', button: 'pharmacy' },
+        fuel: { label: 'fuel', symbol: '⛽', button: 'fuel station' },
+        food: { label: 'food', symbol: '🍴', button: 'restaurant' },
+        shop: { label: 'shop', symbol: '🛍', button: 'shop' }
+      };
+      return { key, ...(details[key] || { label: key, symbol: '•', button: key }) };
+    }
+
+    function isQuickPlaceSelected(place) {
+      const placeId = place.place_id || place.id || null;
+      return hasLocation(state.destination)
+        && state.destination.nodeId === place.node_id
+        && (!state.destination.placeId || state.destination.placeId === placeId)
+        && state.destination.label.startsWith(place.name);
+    }
+
+    function quickPlacePopup(place) {
+      const content = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = place.name;
+      const phone = document.createElement('div');
+      phone.textContent = `Phone: ${place.phone || place.phone_number || 'Not listed'}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Set as destination';
+      button.addEventListener('click', () => {
+        setQuickFindDestination(place);
+        map.closePopup();
+      });
+      content.append(name, phone, button);
+      return content;
+    }
+
+    function drawQuickFindPlaces() {
+      placeLayer.clearLayers();
+      if (!state.quickFindCategory) return;
+      const category = quickFindCategoryInfo(state.quickFindCategory);
+      state.quickFindPlaces.forEach(place => {
+        const selected = isQuickPlaceSelected(place);
+        const icon = selected
+          ? letterMarker('B', '#d93025', 40)
+          : L.divIcon({
+              className: '',
+              html: `<span class="place-pin place-pin-${category.key}" aria-hidden="true">${category.symbol}</span>`,
+              iconSize: [36, 36],
+              iconAnchor: [18, 18]
+            });
+        L.marker([place.lat, place.lng], { icon })
+          .bindPopup(quickPlacePopup(place))
+          .addTo(placeLayer);
+      });
+    }
+
+    function renderPlaceCards(places, title, quickFind = false) {
       const section = document.getElementById('place-results');
       const list = document.getElementById('nearby-places');
       document.getElementById('place-results-title').textContent = title;
@@ -2218,6 +2376,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'nearby-place';
+        if (quickFind && isQuickPlaceSelected(place)) button.classList.add('selected');
         const name = document.createElement('span');
         name.className = 'nearby-place-name';
         name.textContent = place.name;
@@ -2226,10 +2385,13 @@
         estimate.textContent = `${formatTime(place.estimated_minutes)} · ${formatDistance(place.distance_km)}`;
         button.append(name, estimate);
         button.addEventListener('click', () => {
-          placeLayer.clearLayers();
-          const node = { id: place.node_id, name: place.name };
-          setLocationFromPoint('destination', place.lat, place.lng, node, place.name);
-          runDirections();
+          if (quickFind) {
+            setQuickFindDestination(place);
+          } else {
+            const node = { id: place.node_id, name: place.name };
+            setLocationFromPoint('destination', place.lat, place.lng, node, place.name);
+            runDirections();
+          }
         });
         list.append(button);
       });
@@ -2237,127 +2399,122 @@
       updatePanelHeight();
     }
 
-    async function searchEmergencyPlaces(category) {
-      const origin = state.origin;
-      const categoryKey = {
-        'police station': 'police',
-        'fire station': 'fire_station',
-        'fuel station': 'fuel',
-        restaurant: 'food'
-      }[category] || category;
-      const categoryLabel = {
-        hospital: 'hospital',
-        police: 'police',
-        fire_station: 'fire',
-        pharmacy: 'pharmacy',
-        fuel: 'fuel',
-        food: 'food',
-        shop: 'shop'
-      }[categoryKey] || category;
-      const selectedButton = [...document.querySelectorAll('.emergency-tool')]
-        .find(button => button.dataset.place === category);
+    function setQuickFindHighlight(category) {
+      const details = quickFindCategoryInfo(category);
       document.querySelectorAll('.emergency-tool').forEach(button => {
-        button.classList.toggle('active', button === selectedButton);
-        button.setAttribute('aria-pressed', String(button === selectedButton));
+        const active = button.dataset.place === details.button;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
       });
       document.getElementById('quick-find-label').textContent =
-        `${categoryLabel[0].toUpperCase()}${categoryLabel.slice(1)} nearby`;
-      if (!hasLocation(origin)) {
-        showStatus('Set a start first', 'error');
-        pickerElements('origin').input.focus();
-        return;
+        `${details.label[0].toUpperCase()}${details.label.slice(1)} nearby`;
+    }
+
+    function setQuickFindDestination(place, reason = '') {
+      const category = quickFindCategoryInfo(state.quickFindCategory);
+      const label = `${place.name} (nearest ${category.label})`;
+      state.quickFindReason = reason;
+      setLocation('destination', {
+        lat: place.lat,
+        lng: place.lng,
+        nodeId: place.node_id,
+        placeId: place.place_id || place.id || null,
+        label
+      }, '', label, { preserveQuickFind: true });
+      drawQuickFindPlaces();
+      renderPlaceCards(state.quickFindPlaces, `Nearby ${category.label}`, true);
+      return runDirections();
+    }
+
+    async function searchEmergencyPlaces(category, options = {}) {
+      const details = quickFindCategoryInfo(category);
+      const previousCategory = state.quickFindCategory;
+      const previousFastest = previousCategory === details.key
+        ? state.quickFindPlaces[0] : null;
+      state.quickFindCategory = details.key;
+      state.quickFindPlaces = [];
+      state.quickFindReason = '';
+      setQuickFindHighlight(details.key);
+
+      if (!hasLocation(state.origin)) {
+        const located = await useCurrentLocation({
+          quiet: true,
+          suppressQuickFindRefresh: true
+        });
+        if (!located) {
+          if (!hasLocation(state.origin)) {
+            showStatus('Set a start first, or tap Demo location', 'error');
+            pickerElements('origin').input.focus();
+          }
+          return false;
+        }
       }
+
       const version = ++state.quickPlaceVersion;
       const section = document.getElementById('place-results');
-      const list = document.getElementById('nearby-places');
-      const title = document.getElementById('place-results-title');
-      state.routes = [];
-      state.budgetResult = null;
+      document.getElementById('place-results-title').textContent = `Searching nearby ${details.label}…`;
+      const placeList = document.getElementById('nearby-places');
+      placeList.replaceChildren();
+      const loading = document.createElement('div');
+      loading.className = 'suggestion-heading';
+      loading.textContent = `Finding nearby ${details.label}…`;
+      placeList.append(loading);
+      section.classList.add('visible');
+      placeLayer.clearLayers();
       showStatus('', '');
-      clearRoutes();
-      clearBudgetPlan();
-      document.getElementById('route-content').style.display = 'none';
-      document.getElementById('budget-strip').className = '';
-      section.classList.remove('visible');
-      title.textContent = `Searching nearby ${categoryLabel}…`;
-      list.replaceChildren();
       openResultPanel();
 
       try {
-        const wait = Math.max(0, 1000 - (Date.now() - state.lastNominatimAt));
-        if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-        if (version !== state.quickPlaceVersion) return;
         const params = new URLSearchParams({
-          format: 'json',
-          limit: '5',
-          countrycodes: 'pk',
-          viewbox: '74.20,31.65,74.50,31.35',
-          bounded: '1',
-          q: `${category} Lahore`
+          origin: state.origin.nodeId,
+          vehicle: document.getElementById('vehicle').value,
+          allow_streets: String(document.getElementById('allow-streets').checked),
+          limit: '10'
         });
-        state.lastNominatimAt = Date.now();
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?${params.toString()}`,
-          { referrerPolicy: 'no-referrer' }
-        );
-        if (!response.ok) throw new Error('Nearby place search is unavailable right now.');
-        const found = await response.json();
-        const candidates = await Promise.all(found.map(async place => {
-          try {
-            const lat = Number(place.lat), lng = Number(place.lon);
-            const nearest = await nearestNode(lat, lng);
-            if (nearest.distance_km > 0.3) return null;
-            const route = await requestJson('/route', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                origin: origin.nodeId,
-                destination: nearest.id,
-                alternatives: 0,
-                vehicle: document.getElementById('vehicle').value,
-                allow_streets: document.getElementById('allow-streets').checked
-              })
-            });
-            return {
-              name: place.display_name.split(',').slice(0, 2).join(','),
-              full_name: place.display_name,
-              node_id: nearest.id,
-              lat,
-              lng,
-              estimated_minutes: route.best_route.estimated_minutes,
-              distance_km: route.best_route.total_distance_km
-            };
-          } catch (error) {
-            if (error.message.startsWith('No route is available')) return null;
-            throw error;
-          }
-        }));
+        const places = await requestJson(`/places/nearest?${params.toString()}`);
         if (version !== state.quickPlaceVersion) return;
-        const results = candidates.filter(Boolean)
+        const results = places.filter(place => place.category === details.key)
           .sort((a, b) => a.estimated_minutes - b.estimated_minutes || a.distance_km - b.distance_km)
           .slice(0, 3);
-
-        placeLayer.clearLayers();
-        const placeRenderer = L.canvas({ padding: 0.5 });
-        results.forEach(place => {
-          L.circleMarker([place.lat, place.lng], {
-            renderer: placeRenderer,
-            radius: 8, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1
-          }).bindPopup(place.name).addTo(placeLayer);
-        });
-        renderPlaceCards(results, `Nearby ${categoryLabel}`);
         if (!results.length) {
-          showStatus(`No ${categoryLabel} found within the network`, 'info');
+          state.quickFindPlaces = [];
+          section.classList.remove('visible');
+          showStatus(`No ${details.label} found within the network`, 'info');
+          return false;
         }
+        state.quickFindPlaces = results;
+        const fastest = results[0];
+        let reason = '';
+        if (
+          previousFastest
+          && (options.originChanged || options.incidentChanged)
+          && (
+            previousFastest.node_id !== fastest.node_id
+            || previousFastest.name !== fastest.name
+            || (previousFastest.place_id || previousFastest.id)
+              !== (fastest.place_id || fastest.id)
+          )
+        ) {
+          const changeCause = options.incidentChanged ? 'the incident update' : 'your start changed';
+          reason = `Nearest ${details.label} changed from ${previousFastest.name} to ${fastest.name} after ${changeCause}.`;
+        }
+        await setQuickFindDestination(fastest, reason);
+        if (options.toastText) showToast(options.toastText);
+        return true;
       } catch (error) {
         if (version === state.quickPlaceVersion) {
           section.classList.remove('visible');
-          showStatus(error.message || `Nearby ${categoryLabel} search is unavailable.`, 'error');
+          showStatus(error.message || `Nearby ${details.label} search is unavailable.`, 'error');
         }
+        return false;
       }
     }
 
     function updateTravelOptions() {
+      if (state.quickFindCategory) {
+        searchEmergencyPlaces(state.quickFindCategory);
+        return;
+      }
       if (hasLocation(state.origin) && hasLocation(state.destination)) {
         if (state.lastBudgetRequest) planTimeBudget(null, true);
         else runDirections();
@@ -2458,10 +2615,12 @@
     document.getElementById('swap').addEventListener('click', () => {
       const previousOrigin = { ...state.origin };
       const previousDestination = { ...state.destination };
+      clearQuickFindSelection();
       setLocation('origin', hasLocation(previousDestination) ? previousDestination : null);
       setLocation('destination', hasLocation(previousOrigin) ? previousOrigin : null);
     });
-    document.getElementById('use-location').addEventListener('click', useCurrentLocation);
+    document.getElementById('use-location').addEventListener('click', () => useCurrentLocation());
+    document.getElementById('demo-location').addEventListener('click', useDemoLocation);
     document.getElementById('origin-pick').addEventListener('click', () => startMapPick('origin'));
     document.getElementById('destination-pick').addEventListener('click', () => startMapPick('destination'));
     ['origin', 'destination'].forEach(field => {
