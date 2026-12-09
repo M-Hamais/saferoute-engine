@@ -25,6 +25,9 @@ class Edge:
     to_node: str
     oneway: bool
     distance_km: float
+    road_class: str = "main"
+    width_class: str = "wide"
+    speed_limit_kmh: float | None = None
 
 
 class RoadGraph:
@@ -68,6 +71,9 @@ class RoadGraph:
                     to_node=end.id,
                     oneway=raw["oneway"],
                     distance_km=cls.haversine_km(start, end),
+                    road_class=raw.get("road_class", "main"),
+                    width_class=raw.get("width_class", "wide"),
+                    speed_limit_kmh=raw.get("speed_limit_kmh"),
                 )
             )
         return cls(nodes, edges)
@@ -80,31 +86,7 @@ class RoadGraph:
         blocked: set[str] | None = None,
         extra_costs: dict[str, float] | None = None,
     ) -> tuple[list[str], list[Edge], float] | None:
-        """Find a minimum-cost path with Dijkstra's algorithm and a min-heap."""
-        costs = costs or {}
-        blocked = blocked or set()
-        extra_costs = extra_costs or {}
-        distances = {node_id: math.inf for node_id in self.nodes}
-        previous: dict[str, tuple[str, Edge]] = {}
-        distances[origin] = 0.0
-        queue = [(0.0, origin)]
-
-        while queue:
-            current_cost, current = heapq.heappop(queue)
-            if current_cost > distances[current]:
-                continue
-            if current == destination:
-                break
-            for neighbor, edge in self.adjacency[current]:
-                if edge.id in blocked:
-                    continue
-                edge_cost = costs.get(edge.id, edge.distance_km) + extra_costs.get(edge.id, 0.0)
-                candidate = current_cost + edge_cost
-                if candidate < distances[neighbor]:
-                    distances[neighbor] = candidate
-                    previous[neighbor] = (current, edge)
-                    heapq.heappush(queue, (candidate, neighbor))
-
+        distances, previous = self.shortest_paths(origin, costs, blocked, extra_costs)
         if math.isinf(distances[destination]):
             return None
 
@@ -119,6 +101,37 @@ class RoadGraph:
         node_path.reverse()
         edge_path.reverse()
         return node_path, edge_path, distances[destination]
+
+    def shortest_paths(
+        self,
+        origin: str,
+        costs: dict[str, float] | None = None,
+        blocked: set[str] | None = None,
+        extra_costs: dict[str, float] | None = None,
+    ) -> tuple[dict[str, float], dict[str, tuple[str, Edge]]]:
+        """Run one single-source Dijkstra and keep predecessors for all destinations."""
+        costs = costs or {}
+        blocked = blocked or set()
+        extra_costs = extra_costs or {}
+        distances = {node_id: math.inf for node_id in self.nodes}
+        previous: dict[str, tuple[str, Edge]] = {}
+        distances[origin] = 0.0
+        queue = [(0.0, origin)]
+
+        while queue:
+            current_cost, current = heapq.heappop(queue)
+            if current_cost > distances[current]:
+                continue
+            for neighbor, edge in self.adjacency[current]:
+                if edge.id in blocked:
+                    continue
+                edge_cost = costs.get(edge.id, edge.distance_km) + extra_costs.get(edge.id, 0.0)
+                candidate = current_cost + edge_cost
+                if candidate < distances[neighbor]:
+                    distances[neighbor] = candidate
+                    previous[neighbor] = (current, edge)
+                    heapq.heappush(queue, (candidate, neighbor))
+        return distances, previous
 
 
 def edge_ids(edges: Iterable[Edge]) -> list[str]:

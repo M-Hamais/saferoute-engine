@@ -18,6 +18,9 @@ def get_roads(graph: RoadGraph = Depends(get_graph)) -> dict:
                 "to": edge.to_node,
                 "oneway": edge.oneway,
                 "distance_km": round(edge.distance_km, 3),
+                "road_class": edge.road_class,
+                "width_class": edge.width_class,
+                "speed_limit_kmh": edge.speed_limit_kmh,
             }
             for edge in graph.edges
         ],

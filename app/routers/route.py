@@ -19,7 +19,13 @@ def get_route(
         if node_id not in graph.nodes:
             raise HTTPException(status_code=404, detail=f"Unknown node id: {node_id}")
     result = calculate_routes(
-        graph, db, payload.origin, payload.destination, payload.alternatives
+        graph,
+        db,
+        payload.origin,
+        payload.destination,
+        payload.alternatives,
+        payload.vehicle,
+        payload.allow_streets,
     )
     if result is None:
         raise HTTPException(

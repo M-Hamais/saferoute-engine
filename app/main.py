@@ -9,7 +9,7 @@ from app.config import MAP_FILE
 from app.database import Base, SessionLocal, engine, get_db
 from app.graph import RoadGraph
 from app.models import Incident
-from app.routers import incidents, roads, route
+from app.routers import incidents, nodes, places, roads, route
 
 graph = RoadGraph.load()
 app = FastAPI(
@@ -19,6 +19,8 @@ app = FastAPI(
 )
 app.state.road_graph = graph
 app.include_router(roads.router)
+app.include_router(nodes.router)
+app.include_router(places.router)
 app.include_router(incidents.router)
 app.include_router(route.router)
 

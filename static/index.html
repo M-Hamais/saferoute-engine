@@ -58,6 +58,69 @@
     }
     .card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 650; }
     .field-label { display: block; margin: 0 0 6px; color: #4d5663; font-size: 12px; font-weight: 600; }
+    .field-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .field-heading .field-label { margin-bottom: 6px; }
+    .location-button, .pick-button {
+      width: auto;
+      min-height: 31px;
+      padding: 5px 8px;
+      border: 1px solid #d5dbe3;
+      color: var(--blue);
+      background: #fff;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .location-button { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; }
+    .location-button:hover, .pick-button:hover { background: #eef4ff; }
+    .picker { position: relative; }
+    .picker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+    .search-shell { position: relative; display: flex; min-width: 0; }
+    .search-shell input { min-width: 0; padding-right: 67px; }
+    .search-action {
+      position: absolute;
+      top: 5px;
+      display: none;
+      width: 30px;
+      min-height: 31px;
+      padding: 0;
+      color: #5f6875;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 400;
+    }
+    .search-action:hover { color: #202124; background: #f1f3f4; }
+    .search-clear { right: 34px; }
+    .search-arrow { right: 3px; }
+    .suggestions {
+      position: absolute;
+      z-index: 1100;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #dfe3e8;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 5px 18px #20212424;
+    }
+    .suggestion-heading { padding: 9px 11px 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .suggestion-option {
+      display: block;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 11px;
+      border-radius: 0;
+      color: #303844;
+      background: #fff;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .suggestion-option:hover, .suggestion-option.active { color: #174ea6; background: #eef4ff; }
+    .suggestion-option small { display: block; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .field-note { margin: 5px 1px 0; color: #174ea6; font-size: 11px; line-height: 1.4; }
+    .field-note:empty { display: none; }
     select, input {
       width: 100%;
       min-height: 42px;
@@ -97,6 +160,10 @@
     button:hover { background: #1765cc; }
     button:disabled { opacity: .65; cursor: wait; }
     #find { width: 100%; min-height: 43px; margin-top: 14px; }
+    .travel-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 14px; }
+    .travel-options .field-label { margin: 0; }
+    .travel-options select { min-height: 37px; }
+    .travel-options .network-toggle { margin: 2px 0 0; }
     .network-toggle { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #4d5663; font-size: 13px; }
     .network-toggle input { width: 16px; min-height: 16px; margin: 0; accent-color: var(--blue); }
     .map-hint { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
@@ -141,6 +208,29 @@
     }
     .step:hover { color: #174ea6; background: #f4f8ff; }
     .step-icon { flex: 0 0 20px; color: var(--blue); font-size: 17px; text-align: center; }
+    .step-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+    .road-badge { padding: 2px 6px; border-radius: 9px; color: #536273; background: #edf1f5; font-size: 10px; font-weight: 650; }
+    .road-badge.street { color: #345b8b; background: #e8f0fb; }
+    .step-time { color: var(--muted); font-size: 11px; }
+    .route-comparison { margin: 9px 0 0; color: #4d5663; font-size: 12px; line-height: 1.45; }
+    .route-explanation { color: #174ea6; }
+    #nearby-card { display: none; }
+    .nearby-place {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      margin-top: 7px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      color: #303844;
+      background: #fff;
+      text-align: left;
+    }
+    .nearby-place:hover { background: #f4f8ff; }
+    .nearby-place-name { font-size: 13px; font-weight: 600; }
+    .nearby-place-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
     .section-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
     .section-toggle::-webkit-details-marker { display: none; }
     .section-toggle::after { content: "+"; color: var(--blue); font-size: 20px; font-weight: 400; }
@@ -196,6 +286,26 @@
     .incident-accident { color: #e8710a; background: white; }
     .incident-obstruction { color: #b88600; background: white; }
     .leaflet-div-icon { background: transparent; border: 0; }
+    .you-are-here { position: relative; display: block; width: 20px; height: 20px; }
+    .you-are-here::before, .you-are-here::after {
+      position: absolute;
+      content: "";
+      border-radius: 50%;
+    }
+    .you-are-here::before {
+      inset: 0;
+      background: #1a73e8;
+      box-shadow: 0 0 0 3px white, 0 1px 5px #0005;
+    }
+    .you-are-here::after {
+      inset: -7px;
+      border: 2px solid #1a73e8;
+      animation: location-pulse 1.8s ease-out infinite;
+    }
+    @keyframes location-pulse {
+      0% { transform: scale(.55); opacity: .8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
     @media (max-width: 760px) {
       body { height: auto; min-height: 100vh; overflow: auto; }
       main { min-height: 100vh; height: auto; display: flex; flex-direction: column; }
@@ -216,14 +326,65 @@
       <div class="sidebar-scroll">
         <section class="card" aria-labelledby="directions-title">
           <h2 id="directions-title">Plan your route</h2>
-          <label class="field-label" for="origin">Starting point</label>
-          <select id="origin" aria-label="Starting point"><option value="">Choose an intersection</option></select>
+          <div class="field-heading">
+            <label class="field-label" for="origin-search">Starting point</label>
+            <button type="button" class="location-button" id="use-location">
+              <span aria-hidden="true">◎</span> Use my current location
+            </button>
+          </div>
+          <div class="picker" id="origin-picker">
+            <div class="picker-row">
+              <div class="search-shell">
+                <input id="origin-search" type="text" role="combobox" aria-autocomplete="list"
+                  aria-expanded="false" aria-controls="origin-suggestions" autocomplete="off"
+                  placeholder="Search starting point">
+                <button type="button" class="search-action search-clear" id="origin-clear"
+                  aria-label="Clear starting point">×</button>
+                <button type="button" class="search-action search-arrow" id="origin-arrow"
+                  aria-label="Show intersections">▾</button>
+                <div class="suggestions" id="origin-suggestions" role="listbox" hidden></div>
+              </div>
+              <button type="button" class="pick-button" id="origin-pick">Pick on map</button>
+            </div>
+            <p class="field-note" id="origin-note"></p>
+          </div>
+          <select id="origin" aria-label="Selected starting intersection" hidden>
+            <option value="">Choose an intersection</option>
+          </select>
           <div class="swap-row">
             <span class="connector" aria-hidden="true"></span>
             <button type="button" class="swap-button" id="swap" aria-label="Swap origin and destination">⇅ Swap</button>
           </div>
-          <label class="field-label" for="destination">Destination</label>
-          <select id="destination" aria-label="Destination"><option value="">Choose an intersection</option></select>
+          <label class="field-label" for="destination-search">Destination</label>
+          <div class="picker" id="destination-picker">
+            <div class="picker-row">
+              <div class="search-shell">
+                <input id="destination-search" type="text" role="combobox" aria-autocomplete="list"
+                  aria-expanded="false" aria-controls="destination-suggestions" autocomplete="off"
+                  placeholder="Search destination">
+                <button type="button" class="search-action search-clear" id="destination-clear"
+                  aria-label="Clear destination">×</button>
+                <button type="button" class="search-action search-arrow" id="destination-arrow"
+                  aria-label="Show intersections">▾</button>
+                <div class="suggestions" id="destination-suggestions" role="listbox" hidden></div>
+              </div>
+              <button type="button" class="pick-button" id="destination-pick">Pick on map</button>
+            </div>
+            <p class="field-note" id="destination-note"></p>
+          </div>
+          <select id="destination" aria-label="Selected destination intersection" hidden>
+            <option value="">Choose an intersection</option>
+          </select>
+          <div class="travel-options">
+            <label class="field-label" for="vehicle">Vehicle profile</label>
+            <select id="vehicle">
+              <option value="ambulance" selected>Ambulance</option>
+              <option value="fire_truck">Fire truck</option>
+              <option value="car">Car</option>
+              <option value="motorcycle">Motorcycle</option>
+            </select>
+            <label class="network-toggle"><input id="allow-streets" type="checkbox" checked> Allow streets / shortcuts</label>
+          </div>
           <button type="button" id="find">Get directions</button>
           <label class="network-toggle"><input id="show-network" type="checkbox"> Show road network</label>
           <p class="map-hint">Tip: click two intersection dots to set your start and destination.</p>
@@ -234,8 +395,16 @@
           <h2 id="result-title">Your route</h2>
           <p class="result-summary" id="result-summary"></p>
           <div class="route-tabs" id="route-tabs" role="tablist" aria-label="Route choices"></div>
+          <p class="route-comparison" id="street-summary"></p>
+          <p class="route-comparison" id="comparison-summary"></p>
+          <p class="route-comparison route-explanation" id="comparison-explanation"></p>
           <div id="changed-banner" role="status"></div>
           <ol id="steps" aria-label="Step-by-step directions"></ol>
+        </section>
+
+        <section class="card" id="nearby-card" aria-labelledby="nearby-title">
+          <h2 id="nearby-title">Nearby intersections</h2>
+          <div id="nearby-places"></div>
         </section>
 
         <details class="card" id="incident-section">
@@ -292,7 +461,16 @@
       clickCount: 0,
       toastTimer: null,
       geometryCache: new Map(),
-      drawVersion: 0
+      drawVersion: 0,
+      routeRequestVersion: 0,
+      nearbyVersion: 0,
+      comparison: null,
+      mapPickTarget: null,
+      lastNominatimAt: 0,
+      pickers: {
+        origin: { sequence: 0, localController: null, placeController: null, debounceTimer: null, rateTimer: null, places: [], items: [], activeIndex: -1, isOpen: false },
+        destination: { sequence: 0, localController: null, placeController: null, debounceTimer: null, rateTimer: null, places: [], items: [], activeIndex: -1, isOpen: false }
+      }
     };
     const originSelect = document.getElementById('origin');
     const destinationSelect = document.getElementById('destination');
@@ -303,6 +481,7 @@
     const routeLayer = L.layerGroup().addTo(map);
     const highlightLayer = L.layerGroup().addTo(map);
     const incidentLayer = L.layerGroup().addTo(map);
+    const locationLayer = L.layerGroup().addTo(map);
     const nodeById = id => state.nodes.find(node => node.id === id);
     const roadById = id => state.roads.find(road => road.id === id);
 
@@ -347,13 +526,363 @@
       select.add(new Option(label, value));
     }
 
+    function pickerElements(field) {
+      return {
+        input: document.getElementById(`${field}-search`),
+        select: field === 'origin' ? originSelect : destinationSelect,
+        note: document.getElementById(`${field}-note`),
+        suggestions: document.getElementById(`${field}-suggestions`),
+        clear: document.getElementById(`${field}-clear`),
+        arrow: document.getElementById(`${field}-arrow`)
+      };
+    }
+
+    function cancelPickerSearch(field) {
+      const picker = state.pickers[field];
+      picker.sequence += 1;
+      clearTimeout(picker.debounceTimer);
+      clearTimeout(picker.rateTimer);
+      if (picker.localController) picker.localController.abort();
+      if (picker.placeController) picker.placeController.abort();
+      picker.localController = null;
+      picker.placeController = null;
+      picker.places = [];
+    }
+
+    function closeSuggestions(field) {
+      const picker = state.pickers[field];
+      const elements = pickerElements(field);
+      picker.isOpen = false;
+      elements.suggestions.hidden = true;
+      elements.input.setAttribute('aria-expanded', 'false');
+    }
+
+    function setPickerNode(field, node, note) {
+      const elements = pickerElements(field);
+      cancelPickerSearch(field);
+      elements.select.value = node ? node.id : '';
+      elements.input.value = node ? node.name : '';
+      elements.note.textContent = note || '';
+      elements.clear.style.display = node ? 'block' : 'none';
+      elements.arrow.style.display = 'block';
+      closeSuggestions(field);
+      state.clickCount = 0;
+    }
+
+    function clearPicker(field) {
+      const elements = pickerElements(field);
+      cancelPickerSearch(field);
+      elements.select.value = '';
+      elements.input.value = '';
+      elements.note.textContent = '';
+      elements.clear.style.display = 'none';
+      closeSuggestions(field);
+      state.clickCount = 0;
+    }
+
+    function renderSuggestions(field, intersections, places) {
+      const picker = state.pickers[field];
+      const elements = pickerElements(field);
+      elements.suggestions.replaceChildren();
+      picker.items = [];
+      picker.activeIndex = -1;
+
+      function addGroup(title, entries) {
+        if (!entries.length) return;
+        const heading = document.createElement('div');
+        heading.className = 'suggestion-heading';
+        heading.textContent = title;
+        elements.suggestions.append(heading);
+        entries.forEach(entry => {
+          const index = picker.items.push(entry) - 1;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'suggestion-option';
+          button.setAttribute('role', 'option');
+          button.setAttribute('aria-selected', 'false');
+          button.dataset.index = String(index);
+          button.textContent = entry.name;
+          button.addEventListener('mousedown', event => event.preventDefault());
+          button.addEventListener('click', () => selectSuggestion(field, entry));
+          elements.suggestions.append(button);
+        });
+      }
+
+      addGroup('Intersections', intersections);
+      addGroup('Places', places);
+      if (!picker.items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'suggestion-heading';
+        empty.textContent = 'No matches found.';
+        elements.suggestions.append(empty);
+      }
+      elements.suggestions.hidden = !picker.isOpen;
+      elements.input.setAttribute('aria-expanded', String(picker.isOpen));
+    }
+
+    function showAllIntersections(field) {
+      const picker = state.pickers[field];
+      cancelPickerSearch(field);
+      picker.isOpen = true;
+      renderSuggestions(field, state.nodes, []);
+      pickerElements(field).input.focus();
+    }
+
+    function beginSearch(field) {
+      const picker = state.pickers[field];
+      cancelPickerSearch(field);
+      picker.isOpen = true;
+      return picker.sequence;
+    }
+
+    async function loadIntersectionMatches(field, query, sequence) {
+      const picker = state.pickers[field];
+      const elements = pickerElements(field);
+      const fallback = state.nodes.filter(node =>
+        node.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+      ).slice(0, 8);
+      renderSuggestions(field, fallback, picker.places);
+      const controller = new AbortController();
+      picker.localController = controller;
+      try {
+        const response = await fetch(`/nodes/search?q=${encodeURIComponent(query)}`, {
+          signal: controller.signal
+        });
+        if (!response.ok) return;
+        const matches = await response.json();
+        if (sequence !== picker.sequence || elements.input.value.trim() !== query) return;
+        renderSuggestions(field, matches, picker.places);
+      } catch {
+        // Local cached matches remain available if the API is offline.
+      }
+    }
+
+    function searchPlaces(field, query, sequence) {
+      const picker = state.pickers[field];
+      if (query.length < 3) return;
+      picker.debounceTimer = setTimeout(() => {
+        const delay = Math.max(0, 1000 - (Date.now() - state.lastNominatimAt));
+        picker.rateTimer = setTimeout(async () => {
+          if (sequence !== picker.sequence) return;
+          const controller = new AbortController();
+          picker.placeController = controller;
+          state.lastNominatimAt = Date.now();
+          const params = new URLSearchParams({
+            format: 'json',
+            limit: '5',
+            countrycodes: 'pk',
+            viewbox: '74.20,31.65,74.50,31.35',
+            bounded: '1',
+            q: query
+          });
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+              { signal: controller.signal, referrerPolicy: 'no-referrer' }
+            );
+            if (!response.ok) return;
+            const results = await response.json();
+            if (sequence !== picker.sequence) return;
+            picker.places = results.slice(0, 5).map(place => ({
+              kind: 'place',
+              name: place.display_name,
+              lat: Number(place.lat),
+              lng: Number(place.lon)
+            }));
+            renderSuggestions(field, state.nodes.filter(node =>
+              node.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+            ).slice(0, 8), picker.places);
+          } catch {
+            // Place search is optional; intersection suggestions work without it.
+          }
+        }, delay);
+      }, 600);
+    }
+
+    function handlePickerInput(field) {
+      const elements = pickerElements(field);
+      const query = elements.input.value.trim();
+      elements.select.value = '';
+      elements.note.textContent = '';
+      elements.clear.style.display = elements.input.value ? 'block' : 'none';
+      state.clickCount = 0;
+      const sequence = beginSearch(field);
+      if (!query) {
+        closeSuggestions(field);
+        return;
+      }
+      const localMatches = state.nodes.filter(node =>
+        node.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+      ).slice(0, 8);
+      renderSuggestions(field, localMatches, []);
+      loadIntersectionMatches(field, query, sequence);
+      searchPlaces(field, query, sequence);
+    }
+
+    function setActiveSuggestion(field, index) {
+      const picker = state.pickers[field];
+      if (!picker.items.length) return;
+      picker.activeIndex = (index + picker.items.length) % picker.items.length;
+      const options = pickerElements(field).suggestions.querySelectorAll('.suggestion-option');
+      options.forEach((option, optionIndex) => {
+        const active = optionIndex === picker.activeIndex;
+        option.classList.toggle('active', active);
+        option.setAttribute('aria-selected', String(active));
+        if (active) option.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function handlePickerKeydown(field, event) {
+      const picker = state.pickers[field];
+      if (event.key === 'Escape') {
+        closeSuggestions(field);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!picker.isOpen) showAllIntersections(field);
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const next = picker.activeIndex < 0
+          ? (step > 0 ? 0 : picker.items.length - 1)
+          : picker.activeIndex + step;
+        setActiveSuggestion(field, next);
+      } else if (event.key === 'Enter' && picker.isOpen && picker.items.length) {
+        event.preventDefault();
+        const selected = picker.items[picker.activeIndex < 0 ? 0 : picker.activeIndex];
+        selectSuggestion(field, selected);
+      }
+    }
+
+    async function selectSuggestion(field, suggestion) {
+      cancelPickerSearch(field);
+      if (suggestion.kind !== 'place') {
+        setPickerNode(field, suggestion, '');
+        return;
+      }
+      const sequence = state.pickers[field].sequence;
+      const elements = pickerElements(field);
+      elements.input.value = suggestion.name;
+      elements.select.value = '';
+      elements.note.textContent = 'Finding nearest intersection…';
+      closeSuggestions(field);
+      try {
+        const nearest = await nearestNode(suggestion.lat, suggestion.lng);
+        if (sequence !== state.pickers[field].sequence) return;
+        setPickerNode(field, nearest, `Using nearest intersection: ${nearest.name}`);
+      } catch (error) {
+        if (sequence !== state.pickers[field].sequence) return;
+        elements.note.textContent = '';
+        showStatus(error.message, 'error');
+      }
+    }
+
+    async function nearestNode(lat, lng) {
+      return requestJson(`/nodes/nearest?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+    }
+
+    function startMapPick(field) {
+      state.mapPickTarget = field;
+      closeSuggestions('origin');
+      closeSuggestions('destination');
+      map.getContainer().style.cursor = 'crosshair';
+      showStatus(`Click on the map to set ${field === 'origin' ? 'start' : 'destination'}.`, 'info');
+    }
+
+    async function useMapPoint(lat, lng) {
+      const field = state.mapPickTarget;
+      if (!field) return;
+      try {
+        const nearest = await nearestNode(lat, lng);
+        if (!nearest.within_network) {
+          showStatus(
+            `That point is outside the Lahore sample network (${nearest.distance_km.toFixed(1)} km away). Pick a point closer to the roads.`,
+            'error'
+          );
+          return;
+        }
+        setPickerNode(field, nearest, `Using nearest intersection: ${nearest.name}`);
+        state.mapPickTarget = null;
+        map.getContainer().style.cursor = '';
+        showStatus(`${field === 'origin' ? 'Start' : 'Destination'} set to ${nearest.name}.`, 'info');
+      } catch (error) {
+        showStatus(error.message, 'error');
+      }
+    }
+
+    function locationErrorMessage(error) {
+      if (error.code === 1) return 'Location permission was denied. Allow location access or pick a start on the map.';
+      if (error.code === 2) return 'Your location is unavailable. Try again or pick a start on the map.';
+      if (error.code === 3) return 'Finding your location timed out. Try again or pick a start on the map.';
+      return 'Could not get your location. Try again or pick a start on the map.';
+    }
+
+    function resetLocationButton(button) {
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">◎</span> Use my current location';
+    }
+
+    function useCurrentLocation() {
+      const button = document.getElementById('use-location');
+      if (!navigator.geolocation) {
+        showStatus('This browser does not support location. Pick a start on the map or search instead.', 'error');
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Getting current location…';
+      locationLayer.clearLayers();
+      showStatus('', '');
+      try {
+        navigator.geolocation.getCurrentPosition(async position => {
+          const { latitude, longitude } = position.coords;
+          try {
+            const nearest = await nearestNode(latitude, longitude);
+            if (!nearest.within_network) {
+              showStatus(
+                `You are outside the Lahore sample network (${nearest.distance_km.toFixed(1)} km away). Pick a start on the map or search instead.`,
+                'error'
+              );
+              return;
+            }
+            const note = `Starting from the nearest intersection: ${nearest.name} (${nearest.distance_km.toFixed(1)} km away)`;
+            setPickerNode('origin', nearest, note);
+            L.polyline([[latitude, longitude], [nearest.lat, nearest.lng]], {
+              color: '#1a73e8', weight: 2, opacity: .8, dashArray: '5 6'
+            }).addTo(locationLayer);
+            L.marker([latitude, longitude], {
+              icon: L.divIcon({
+                className: '',
+                html: '<span class="you-are-here"></span>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+              }),
+              keyboard: false
+            }).bindTooltip('You are here').addTo(locationLayer);
+            showStatus(note, 'info');
+          } catch (error) {
+            showStatus(error.message, 'error');
+          } finally {
+            resetLocationButton(button);
+          }
+        }, error => {
+          showStatus(locationErrorMessage(error), 'error');
+          resetLocationButton(button);
+        }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+      } catch {
+        showStatus('Location could not be requested. Check your browser permissions or pick a start on the map.', 'error');
+        resetLocationButton(button);
+      }
+    }
+
     function drawRoadNetwork() {
       roadLayer.clearLayers();
       state.roads.forEach(road => {
         const from = nodeById(road.from), to = nodeById(road.to);
         if (!from || !to) return;
+        const street = road.road_class === 'street';
         L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
-          color: '#b8c0ca', weight: 3, opacity: .8
+          color: street ? '#91a5bd' : road.road_class === 'highway' ? '#65788f' : '#9da8b5',
+          weight: street ? 2 : road.road_class === 'highway' ? 4 : 3,
+          opacity: .8,
+          dashArray: street ? '2 6' : null,
+          lineCap: 'round'
         }).bindTooltip(road.name).addTo(roadLayer);
       });
       if (document.getElementById('show-network').checked) roadLayer.addTo(map);
@@ -361,14 +890,18 @@
     }
 
     function onNodeClick(node) {
+      if (state.mapPickTarget) {
+        useMapPoint(node.lat, node.lng);
+        return;
+      }
       if (state.clickCount === 0 || state.clickCount >= 2) {
-        originSelect.value = node.id;
-        destinationSelect.value = '';
+        setPickerNode('origin', node, '');
+        clearPicker('destination');
         state.clickCount = 1;
         showStatus(`Start set to ${node.name}. Now choose your destination.`, 'info');
         return;
       }
-      destinationSelect.value = node.id;
+      setPickerNode('destination', node, '');
       state.clickCount = 2;
       showStatus('', '');
       getDirections();
@@ -378,7 +911,8 @@
       nodeLayer.clearLayers();
       state.nodes.forEach(node => {
         L.circleMarker([node.lat, node.lng], {
-          radius: 5, color: '#fff', weight: 1.5, fillColor: '#7b8794', fillOpacity: 1
+          radius: 5, color: '#fff', weight: 1.5, fillColor: '#7b8794', fillOpacity: 1,
+          bubblingMouseEvents: false
         })
           .bindTooltip(node.name, { direction: 'top', offset: [0, -5] })
           .on('click', () => onNodeClick(node))
@@ -534,25 +1068,42 @@
       if (version !== state.drawVersion) return;
       clearRoutes();
       state.routes.forEach((route, index) => {
-        const segments = geometries[index].filter(points => points.length);
+        const segments = geometries[index]
+          .map((points, segmentIndex) => ({
+            points,
+            road: roadById(route.road_ids[segmentIndex])
+          }))
+          .filter(segment => segment.points.length);
         if (!segments.length) {
           const points = routePoints(route);
-          if (points.length) segments.push(points);
+          if (points.length) segments.push({ points, road: null });
         }
         if (!segments.length) return;
         if (index === state.selectedRoute) {
-          segments.forEach(points => {
-            L.polyline(points, { color: '#fff', weight: 10, opacity: .95 }).addTo(routeLayer);
-            L.polyline(points, { color: '#1a73e8', weight: 6, opacity: .98 }).addTo(routeLayer);
+          segments.forEach(segment => {
+            const street = segment.road && segment.road.road_class === 'street';
+            const style = street ? { dashArray: '2 6', lineCap: 'round' } : {};
+            L.polyline(segment.points, { color: '#fff', weight: 10, opacity: .95, ...style }).addTo(routeLayer);
+            L.polyline(segment.points, {
+              color: street ? '#4b7fbd' : '#1a73e8',
+              weight: 6,
+              opacity: .98,
+              ...style
+            }).addTo(routeLayer);
           });
           const start = nodeById(route.node_ids[0]);
           const end = nodeById(route.node_ids[route.node_ids.length - 1]);
           if (start) L.marker([start.lat, start.lng], { icon: letterMarker('A', '#188038'), keyboard: false }).addTo(routeLayer);
           if (end) L.marker([end.lat, end.lng], { icon: letterMarker('B', '#d93025'), keyboard: false }).addTo(routeLayer);
         } else {
-          segments.forEach(points => {
-            L.polyline(points, {
-              color: '#687385', weight: 4, opacity: .8, dashArray: '8 8'
+          segments.forEach(segment => {
+            const street = segment.road && segment.road.road_class === 'street';
+            L.polyline(segment.points, {
+              color: street ? '#91a5bd' : '#687385',
+              weight: 4,
+              opacity: .8,
+              dashArray: street ? '2 6' : '8 8',
+              lineCap: 'round'
             }).addTo(routeLayer);
           });
         }
@@ -565,8 +1116,13 @@
       return `${Number(km).toFixed(1)} km`;
     }
 
-    function formatTime(cost) {
-      return `${Math.max(1, Math.round(Number(cost) / 30 * 60))} min`;
+    function formatTime(minutes) {
+      return `${Math.max(0, Math.round(Number(minutes)))} min`;
+    }
+
+    function formatStepTime(seconds) {
+      const value = Number(seconds);
+      return value < 60 ? `${Math.max(1, Math.round(value))} sec` : formatTime(value / 60);
     }
 
     function changedReason(route) {
@@ -594,7 +1150,7 @@
         const title = document.createElement('strong');
         title.textContent = index === 0 ? 'Fastest' : `Alternative ${index}`;
         const summary = document.createElement('small');
-        summary.textContent = `${formatTime(route.total_cost)} · ${formatDistance(route.total_distance_km)}`;
+        summary.textContent = `${formatTime(route.estimated_minutes)} · ${formatDistance(route.total_distance_km)}`;
         button.append(title, summary);
         button.addEventListener('click', () => {
           state.selectedRoute = index;
@@ -624,7 +1180,7 @@
       return angle < 0 ? '↖' : '↗';
     }
 
-    function makeStep(icon, text, segmentIndex) {
+    function makeStep(icon, text, segmentIndex, roadClass, timeSeconds) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'step';
@@ -633,7 +1189,22 @@
       marker.setAttribute('aria-hidden', 'true');
       marker.textContent = icon;
       const copy = document.createElement('span');
-      copy.textContent = text;
+      copy.className = 'step-copy';
+      const instruction = document.createElement('span');
+      instruction.textContent = text;
+      copy.append(instruction);
+      if (roadClass) {
+        const badge = document.createElement('span');
+        badge.className = `road-badge${roadClass === 'street' ? ' street' : ''}`;
+        badge.textContent = roadClass === 'street' ? 'Street' : roadClass === 'highway' ? 'Highway' : 'Main road';
+        copy.append(badge);
+      }
+      if (timeSeconds !== undefined) {
+        const time = document.createElement('span');
+        time.className = 'step-time';
+        time.textContent = formatStepTime(timeSeconds);
+        copy.append(time);
+      }
       button.append(marker, copy);
       if (segmentIndex !== null) button.addEventListener('click', () => focusSegment(segmentIndex));
       return button;
@@ -656,8 +1227,15 @@
           icon = turnIcon(currentBearing - previousBearing);
         }
         previousBearing = currentBearing;
-        const text = `Continue to ${to.name} via ${road ? road.name : roadId} (${formatDistance(road ? road.distance_km : 0)})`;
-        steps.append(makeStep(icon, text, index));
+        const segment = route.segments[index];
+        const text = `Continue to ${to.name} via ${road ? road.name : roadId} (${formatDistance(segment ? segment.distance_km : 0)})`;
+        steps.append(makeStep(
+          icon,
+          text,
+          index,
+          segment ? segment.road_class : road ? road.road_class : 'main',
+          segment ? segment.time_seconds : 0
+        ));
       });
       const destination = route.node_names[route.node_names.length - 1] || startName;
       steps.append(makeStep('●', `Arrive at ${destination}`, null));
@@ -685,11 +1263,19 @@
       document.getElementById('result-card').style.display = 'block';
       document.getElementById('result-summary').replaceChildren();
       const time = document.createElement('span');
-      time.textContent = `${formatTime(route.total_cost)} (${formatDistance(route.total_distance_km)})`;
+      time.textContent = `${formatTime(route.estimated_minutes)} (${formatDistance(route.total_distance_km)})`;
       const estimated = document.createElement('span');
       estimated.className = 'estimated';
       estimated.textContent = 'estimated';
       document.getElementById('result-summary').append(time, estimated);
+      document.getElementById('street-summary').textContent = route.uses_streets
+        ? `Uses streets for ${formatDistance(route.street_distance_km)}`
+        : `No streets used · ${formatDistance(route.main_road_distance_km)} on main roads`;
+      const comparison = state.comparison;
+      document.getElementById('comparison-summary').textContent = comparison
+        ? `Main roads only: ${comparison.main_roads_only_minutes === null ? 'unavailable' : formatTime(comparison.main_roads_only_minutes)}, with streets: ${formatTime(comparison.with_streets_minutes)} (saves ${formatTime(comparison.time_saved_seconds / 60)})`
+        : '';
+      document.getElementById('comparison-explanation').textContent = comparison ? comparison.explanation : '';
       renderTabs();
       const banner = document.getElementById('changed-banner');
       const reason = changedReason(route);
@@ -700,8 +1286,11 @@
     }
 
     async function getDirections(toastText) {
+      const requestVersion = ++state.routeRequestVersion;
       if (!originSelect.value || !destinationSelect.value) {
         showStatus('Choose a starting point and destination to get directions.', 'info');
+        findButton.disabled = false;
+        findButton.textContent = 'Get directions';
         return false;
       }
       findButton.disabled = true;
@@ -716,24 +1305,86 @@
           body: JSON.stringify({
             origin: originSelect.value,
             destination: destinationSelect.value,
-            alternatives: 2
+            alternatives: 2,
+            vehicle: document.getElementById('vehicle').value,
+            allow_streets: document.getElementById('allow-streets').checked
           })
         });
+        if (requestVersion !== state.routeRequestVersion) return false;
         state.routes = [data.best_route, ...data.alternatives];
+        state.comparison = data.comparison;
         state.selectedRoute = 0;
         renderResult();
+        loadNearbyPlaces();
         if (toastText) showToast(toastText);
         return true;
       } catch (error) {
+        if (requestVersion !== state.routeRequestVersion) return false;
         state.routes = [];
+        state.comparison = null;
         clearRoutes();
         document.getElementById('result-card').style.display = 'none';
         showStatus(error.message, 'error');
         return false;
       } finally {
-        findButton.disabled = false;
-        findButton.textContent = 'Get directions';
+        if (requestVersion === state.routeRequestVersion) {
+          findButton.disabled = false;
+          findButton.textContent = 'Get directions';
+        }
       }
+    }
+
+    async function loadNearbyPlaces() {
+      const card = document.getElementById('nearby-card');
+      const list = document.getElementById('nearby-places');
+      const version = ++state.nearbyVersion;
+      if (!originSelect.value) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      list.textContent = 'Loading nearby intersections…';
+      const params = new URLSearchParams({
+        origin: originSelect.value,
+        vehicle: document.getElementById('vehicle').value,
+        allow_streets: String(document.getElementById('allow-streets').checked),
+        limit: '5'
+      });
+      try {
+        const places = await requestJson(`/places/nearest?${params.toString()}`);
+        if (version !== state.nearbyVersion) return;
+        list.replaceChildren();
+        if (!places.length) {
+          list.textContent = 'No reachable intersections found.';
+          return;
+        }
+        places.forEach(place => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'nearby-place';
+          const name = document.createElement('span');
+          name.className = 'nearby-place-name';
+          name.textContent = place.name;
+          const estimate = document.createElement('span');
+          estimate.className = 'nearby-place-meta';
+          estimate.textContent = `${formatTime(place.estimated_minutes)} · ${formatDistance(place.distance_km)}`;
+          button.append(name, estimate);
+          button.addEventListener('click', () => {
+            const node = nodeById(place.node_id);
+            if (!node) return;
+            setPickerNode('destination', node, '');
+            getDirections();
+          });
+          list.append(button);
+        });
+      } catch {
+        if (version === state.nearbyVersion) list.textContent = 'Nearby intersections are unavailable right now.';
+      }
+    }
+
+    function updateTravelOptions() {
+      if (originSelect.value && destinationSelect.value) getDirections();
+      else if (originSelect.value) loadNearbyPlaces();
     }
 
     async function reportIncident() {
@@ -791,6 +1442,11 @@
         addOption(originSelect, node.id, node.name);
         addOption(destinationSelect, node.id, node.name);
       });
+      ['origin', 'destination'].forEach(field => {
+        const elements = pickerElements(field);
+        elements.arrow.style.display = 'block';
+        elements.clear.style.display = 'none';
+      });
       state.roads.forEach(road => addOption(document.getElementById('road'), road.id, road.name));
       drawIntersections();
       drawRoadNetwork();
@@ -801,11 +1457,36 @@
     }
 
     findButton.addEventListener('click', () => getDirections());
+    document.getElementById('vehicle').addEventListener('change', updateTravelOptions);
+    document.getElementById('allow-streets').addEventListener('change', updateTravelOptions);
     document.getElementById('swap').addEventListener('click', () => {
       const previousOrigin = originSelect.value;
-      originSelect.value = destinationSelect.value;
-      destinationSelect.value = previousOrigin;
+      const newOrigin = nodeById(destinationSelect.value);
+      const newDestination = nodeById(previousOrigin);
+      if (newOrigin) setPickerNode('origin', newOrigin, '');
+      else clearPicker('origin');
+      if (newDestination) setPickerNode('destination', newDestination, '');
+      else clearPicker('destination');
       state.clickCount = originSelect.value && destinationSelect.value ? 2 : 0;
+    });
+    document.getElementById('use-location').addEventListener('click', useCurrentLocation);
+    document.getElementById('origin-pick').addEventListener('click', () => startMapPick('origin'));
+    document.getElementById('destination-pick').addEventListener('click', () => startMapPick('destination'));
+    ['origin', 'destination'].forEach(field => {
+      const elements = pickerElements(field);
+      elements.input.addEventListener('input', () => handlePickerInput(field));
+      elements.input.addEventListener('keydown', event => handlePickerKeydown(field, event));
+      elements.arrow.addEventListener('click', () => {
+        if (state.pickers[field].isOpen) closeSuggestions(field);
+        else showAllIntersections(field);
+      });
+      elements.clear.addEventListener('click', () => {
+        clearPicker(field);
+        elements.input.focus();
+      });
+    });
+    map.on('click', event => {
+      if (state.mapPickTarget) useMapPoint(event.latlng.lat, event.latlng.lng);
     });
     document.getElementById('show-network').addEventListener('change', drawRoadNetwork);
     document.getElementById('report').addEventListener('click', reportIncident);
