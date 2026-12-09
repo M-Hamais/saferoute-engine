@@ -3,127 +3,814 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SafeRoute Lahore</title>
+  <title>SafeRoute · Directions</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
-    :root { font-family: system-ui, sans-serif; color: #17212b; background: #f3f6f8; }
-    body { margin: 0; } header { padding: 14px 22px; background: #123047; color: white; }
-    h1 { margin: 0; font-size: 1.25rem; } main { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 56px); }
-    aside { padding: 16px; overflow-y: auto; } #map { min-height: 75vh; }
-    section { background: white; padding: 14px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 1px 5px #0001; }
-    label { display: block; font-size: .85rem; margin: 8px 0 3px; } select, input, button { width: 100%; padding: 8px; box-sizing: border-box; }
-    button { border: 0; border-radius: 5px; background: #087e8b; color: white; cursor: pointer; margin-top: 10px; }
-    button.resolve { width: auto; padding: 5px 8px; margin: 6px 0; background: #8d3942; }
-    .incident { border-top: 1px solid #e6eaed; padding: 8px 0; font-size: .9rem; }
-    #message { white-space: pre-wrap; font-size: .9rem; } @media(max-width: 760px) { main { grid-template-columns: 1fr; } #map { min-height: 55vh; } }
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #202124;
+      background: #f5f7fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #1a73e8;
+      --line: #e5e8ed;
+      --muted: #687385;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+    main { height: 100%; display: grid; grid-template-columns: 380px minmax(0, 1fr); }
+    aside {
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #fff;
+      box-shadow: 2px 0 14px #1e293b12;
+    }
+    .brand {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 17px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.2px; }
+    .sidebar-scroll { overflow: auto; padding: 16px; }
+    .card {
+      margin: 0 0 14px;
+      padding: 16px;
+      border: 1px solid #edf0f3;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 2px 9px #2021240a;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 650; }
+    .field-label { display: block; margin: 0 0 6px; color: #4d5663; font-size: 12px; font-weight: 600; }
+    select, input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #d5dbe3;
+      border-radius: 7px;
+      background: #fff;
+      color: #202124;
+      font: inherit;
+      font-size: 14px;
+    }
+    select:focus, input:focus, button:focus-visible, summary:focus-visible {
+      outline: 2px solid #8ab4f8;
+      outline-offset: 2px;
+    }
+    .swap-row { display: flex; align-items: center; gap: 10px; height: 34px; }
+    .connector { width: 1px; height: 25px; margin-left: 11px; background: #cbd2dc; }
+    .swap-button {
+      width: auto;
+      min-height: 28px;
+      margin-left: auto;
+      padding: 4px 9px;
+      color: var(--blue);
+      background: #fff;
+      font-size: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 7px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1765cc; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #find { width: 100%; min-height: 43px; margin-top: 14px; }
+    .network-toggle { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #4d5663; font-size: 13px; }
+    .network-toggle input { width: 16px; min-height: 16px; margin: 0; accent-color: var(--blue); }
+    .map-hint { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    #map { width: 100%; height: 100%; background: #e8edf2; }
+    #status { display: none; margin: 12px 0 0; padding: 10px 11px; border-radius: 7px; font-size: 13px; line-height: 1.4; }
+    #status.error { display: block; color: #a52714; background: #fce8e6; }
+    #status.info { display: block; color: #174ea6; background: #e8f0fe; }
+    #result-card { display: none; }
+    .result-summary { margin: 0 0 12px; font-size: 21px; font-weight: 700; letter-spacing: -.3px; }
+    .estimated { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .route-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .route-tab {
+      flex: 1 0 auto;
+      min-width: 90px;
+      padding: 9px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #404854;
+      background: #fff;
+      text-align: left;
+    }
+    .route-tab:hover { background: #f6f9fe; }
+    .route-tab[aria-pressed="true"] { border-color: var(--blue); color: #174ea6; background: #eef4ff; }
+    .route-tab strong, .route-tab small { display: block; }
+    .route-tab strong { font-size: 12px; }
+    .route-tab small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    #changed-banner { display: none; margin-top: 12px; padding: 10px; border-radius: 7px; color: #765500; background: #fef7e0; font-size: 12px; line-height: 1.4; }
+    #steps { margin: 13px -4px 0; padding: 0; list-style: none; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 7px;
+      border-radius: 7px;
+      color: #303844;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+    .step:hover { color: #174ea6; background: #f4f8ff; }
+    .step-icon { flex: 0 0 20px; color: var(--blue); font-size: 17px; text-align: center; }
+    .section-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+    .section-toggle::-webkit-details-marker { display: none; }
+    .section-toggle::after { content: "+"; color: var(--blue); font-size: 20px; font-weight: 400; }
+    details[open] .section-toggle::after { content: "−"; }
+    details .card { padding: 15px 16px; }
+    details h2 { margin: 0; }
+    .form-grid { display: grid; gap: 11px; padding-top: 15px; }
+    #report { min-height: 40px; }
+    .active-title { margin: 17px 0 7px; color: #4d5663; font-size: 12px; font-weight: 650; }
+    #incidents { font-size: 13px; }
+    .incident-row { padding: 10px 0; border-top: 1px solid var(--line); }
+    .incident-copy { color: #3c4653; line-height: 1.4; }
+    .incident-meta { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .resolve {
+      width: auto;
+      min-height: 28px;
+      margin-top: 7px;
+      padding: 4px 10px;
+      color: var(--blue);
+      background: #eef4ff;
+      font-size: 12px;
+    }
+    .resolve:hover { background: #dce9ff; }
+    #toast {
+      position: fixed;
+      z-index: 1200;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 12px);
+      padding: 11px 16px;
+      border-radius: 8px;
+      color: #fff;
+      background: #30343b;
+      box-shadow: 0 3px 14px #0003;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s, transform .18s;
+    }
+    #toast.visible { transform: translate(-50%, 0); opacity: 1; }
+    .incident-pin {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 1px 5px #0005;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .incident-closure { color: #d93025; background: white; }
+    .incident-accident { color: #e8710a; background: white; }
+    .incident-obstruction { color: #b88600; background: white; }
+    .leaflet-div-icon { background: transparent; border: 0; }
+    @media (max-width: 760px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
+      main { min-height: 100vh; height: auto; display: flex; flex-direction: column; }
+      aside { max-height: 54vh; min-height: 300px; }
+      .sidebar-scroll { overscroll-behavior: contain; }
+      #map { flex: 1 0 46vh; min-height: 46vh; }
+      #toast { bottom: 14px; width: max-content; max-width: calc(100vw - 28px); }
+    }
   </style>
 </head>
 <body>
-  <header><h1>SafeRoute · Lahore Emergency Route Intelligence</h1></header>
   <main>
     <aside>
-      <section>
-        <h2>Plan a route</h2>
-        <label for="origin">Origin</label><select id="origin"></select>
-        <label for="destination">Destination</label><select id="destination"></select>
-        <button id="find">Find route</button>
-        <p id="message" aria-live="polite"></p>
-      </section>
-      <section>
-        <h2>Report an incident</h2>
-        <label for="road">Road</label><select id="road"></select>
-        <label for="type">Type</label>
-        <select id="type"><option value="closure">Closure</option><option value="accident">Accident</option><option value="obstruction">Obstruction</option></select>
-        <label for="severity">Severity (1–5)</label><input id="severity" type="number" min="1" max="5" value="3">
-        <label for="description">Description</label><input id="description" value="Reported from map">
-        <button id="report">Report incident</button>
-      </section>
-      <section><h2>Active incidents</h2><div id="incidents">Loading…</div></section>
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <h1>SafeRoute directions</h1>
+      </header>
+      <div class="sidebar-scroll">
+        <section class="card" aria-labelledby="directions-title">
+          <h2 id="directions-title">Plan your route</h2>
+          <label class="field-label" for="origin">Starting point</label>
+          <select id="origin" aria-label="Starting point"><option value="">Choose an intersection</option></select>
+          <div class="swap-row">
+            <span class="connector" aria-hidden="true"></span>
+            <button type="button" class="swap-button" id="swap" aria-label="Swap origin and destination">⇅ Swap</button>
+          </div>
+          <label class="field-label" for="destination">Destination</label>
+          <select id="destination" aria-label="Destination"><option value="">Choose an intersection</option></select>
+          <button type="button" id="find">Get directions</button>
+          <label class="network-toggle"><input id="show-network" type="checkbox"> Show road network</label>
+          <p class="map-hint">Tip: click two intersection dots to set your start and destination.</p>
+          <p id="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="card" id="result-card" aria-labelledby="result-title">
+          <h2 id="result-title">Your route</h2>
+          <p class="result-summary" id="result-summary"></p>
+          <div class="route-tabs" id="route-tabs" role="tablist" aria-label="Route choices"></div>
+          <div id="changed-banner" role="status"></div>
+          <ol id="steps" aria-label="Step-by-step directions"></ol>
+        </section>
+
+        <details class="card" id="incident-section">
+          <summary class="section-toggle"><h2>Report an incident</h2></summary>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="road">Affected road</label>
+              <select id="road"><option value="">Choose a road</option></select>
+            </div>
+            <div>
+              <label class="field-label" for="type">Incident type</label>
+              <select id="type">
+                <option value="closure">Closure</option>
+                <option value="accident">Accident</option>
+                <option value="obstruction">Obstruction</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="severity">Severity (1–5)</label>
+              <select id="severity">
+                <option value="1">1 · Low</option><option value="2">2</option>
+                <option value="3" selected>3 · Moderate</option><option value="4">4</option>
+                <option value="5">5 · High</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="description">Description (optional)</label>
+              <input id="description" type="text" maxlength="500" placeholder="Add a short note">
+            </div>
+            <button type="button" id="report">Report</button>
+          </div>
+          <h3 class="active-title">Active incidents</h3>
+          <div id="incidents" aria-live="polite">Loading incidents…</div>
+        </details>
+      </div>
     </aside>
-    <div id="map" aria-label="Map of sample Lahore roads"></div>
+    <div id="map" aria-label="Map of Lahore intersections and routes"></div>
   </main>
+  <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const map = L.map('map').setView([31.55, 74.32], 12);
+    const map = L.map('map', { zoomControl: true }).setView([31.55, 74.32], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
-    let roads = [], nodes = [], baseLayer, routeLayers = [];
-    const byId = id => nodes.find(node => node.id === id);
-    const message = text => document.getElementById('message').textContent = text;
 
-    async function loadRoads() {
-      const data = await (await fetch('/roads')).json();
-      nodes = data.nodes; roads = data.edges;
-      const origin = document.getElementById('origin'), destination = document.getElementById('destination');
-      nodes.forEach(node => {
-        [origin, destination].forEach(select => select.add(new Option(node.name, node.id)));
-      });
-      nodes.forEach(node => L.circleMarker([node.lat, node.lng], {radius: 5, color: '#123047'})
-        .bindPopup(node.name).addTo(map));
-      baseLayer = L.featureGroup(roads.map(road => {
-        const a = byId(road.from), b = byId(road.to);
-        return L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {color: '#87949c', weight: 3})
-          .bindPopup(`${road.name} · ${road.distance_km} km`).addTo(map);
-      })).addTo(map);
-      roads.forEach(road => document.getElementById('road').add(new Option(road.name, road.id)));
-      map.fitBounds(baseLayer.getBounds().pad(0.1));
-    }
-    async function loadIncidents() {
-      const response = await fetch('/incidents?status=active');
-      const incidents = await response.json(), container = document.getElementById('incidents');
-      container.replaceChildren();
-      if (!incidents.length) container.textContent = 'No active incidents.';
-      incidents.forEach(item => {
-        const row = document.createElement('div'); row.className = 'incident';
-        const text = document.createElement('div');
-        text.textContent = `#${item.id} · ${item.type} (severity ${item.severity}) · ${item.description}`;
-        const resolve = document.createElement('button'); resolve.className = 'resolve'; resolve.textContent = 'Resolve';
-        resolve.onclick = async () => {
-          await fetch(`/incidents/${item.id}`, {method: 'DELETE'});
-          await loadIncidents(); await findRoute();
-        };
-        row.append(text, resolve); container.append(row);
-      });
-    }
-    function clearRoutes() { routeLayers.forEach(layer => map.removeLayer(layer)); routeLayers = []; }
-    function drawRoute(route, color, weight) {
-      const points = route.node_ids.map(id => [byId(id).lat, byId(id).lng]);
-      const line = L.polyline(points, {color, weight, opacity: .9}).addTo(map);
-      line.bindPopup(`${route.total_distance_km} km · cost ${route.total_cost}`);
-      routeLayers.push(line);
-    }
-    async function findRoute() {
-      clearRoutes();
-      const response = await fetch('/route', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({origin: document.getElementById('origin').value,
-          destination: document.getElementById('destination').value, alternatives: 2})
-      });
-      const data = await response.json();
-      if (!response.ok) { message(data.detail || 'Could not calculate route'); return; }
-      drawRoute(data.best_route, '#d62828', 7);
-      data.alternatives.forEach(route => drawRoute(route, '#f4a261', 4));
-      const route = data.best_route;
-      message(`Best route: ${route.node_names.join(' → ')}\\nDistance ${route.total_distance_km} km · cost ${route.total_cost}`
-        + (route.differs_from_no_incident_route ? '\\nRerouted due to active incidents.' : ''));
-      if (routeLayers[0]) map.fitBounds(routeLayers[0].getBounds().pad(.15));
-    }
-    document.getElementById('find').onclick = findRoute;
-    document.getElementById('report').onclick = async () => {
-      const response = await fetch('/incidents', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({road_id: document.getElementById('road').value,
-          type: document.getElementById('type').value,
-          severity: Number(document.getElementById('severity').value),
-          description: document.getElementById('description').value})
-      });
-      const result = await response.json();
-      if (!response.ok) { message(result.detail || 'Incident report failed'); return; }
-      await loadIncidents(); await findRoute();
+    const state = {
+      nodes: [],
+      roads: [],
+      incidents: [],
+      routes: [],
+      selectedRoute: 0,
+      clickCount: 0,
+      toastTimer: null,
+      geometryCache: new Map(),
+      drawVersion: 0
     };
-    loadRoads().then(() => Promise.all([loadIncidents(), findRoute()]))
-      .catch(error => message(`Could not load map data: ${error.message}`));
+    const originSelect = document.getElementById('origin');
+    const destinationSelect = document.getElementById('destination');
+    const findButton = document.getElementById('find');
+    const statusBox = document.getElementById('status');
+    const roadLayer = L.layerGroup();
+    const nodeLayer = L.layerGroup().addTo(map);
+    const routeLayer = L.layerGroup().addTo(map);
+    const highlightLayer = L.layerGroup().addTo(map);
+    const incidentLayer = L.layerGroup().addTo(map);
+    const nodeById = id => state.nodes.find(node => node.id === id);
+    const roadById = id => state.roads.find(road => road.id === id);
+
+    function showStatus(text, kind) {
+      statusBox.textContent = text;
+      statusBox.className = kind || '';
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('visible');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.remove('visible'), 2800);
+    }
+
+    function friendlyMessage(status) {
+      if (status === 404) return 'That intersection or road was not found. Refresh the map and try again.';
+      if (status === 409) return 'No route is available: the connecting roads are blocked. Try another destination.';
+      if (status === 422) return 'Please check the selected intersections and incident details.';
+      return 'That request could not be completed. Please try again.';
+    }
+
+    async function requestJson(url, options) {
+      let response;
+      try {
+        response = await fetch(url, options);
+      } catch {
+        throw new Error('Server not reachable. Check that SafeRoute is running, then try again.');
+      }
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error('The server returned an unreadable response. Please try again.');
+      }
+      if (!response.ok) throw new Error(friendlyMessage(response.status));
+      return data;
+    }
+
+    function addOption(select, value, label) {
+      select.add(new Option(label, value));
+    }
+
+    function drawRoadNetwork() {
+      roadLayer.clearLayers();
+      state.roads.forEach(road => {
+        const from = nodeById(road.from), to = nodeById(road.to);
+        if (!from || !to) return;
+        L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+          color: '#b8c0ca', weight: 3, opacity: .8
+        }).bindTooltip(road.name).addTo(roadLayer);
+      });
+      if (document.getElementById('show-network').checked) roadLayer.addTo(map);
+      else map.removeLayer(roadLayer);
+    }
+
+    function onNodeClick(node) {
+      if (state.clickCount === 0 || state.clickCount >= 2) {
+        originSelect.value = node.id;
+        destinationSelect.value = '';
+        state.clickCount = 1;
+        showStatus(`Start set to ${node.name}. Now choose your destination.`, 'info');
+        return;
+      }
+      destinationSelect.value = node.id;
+      state.clickCount = 2;
+      showStatus('', '');
+      getDirections();
+    }
+
+    function drawIntersections() {
+      nodeLayer.clearLayers();
+      state.nodes.forEach(node => {
+        L.circleMarker([node.lat, node.lng], {
+          radius: 5, color: '#fff', weight: 1.5, fillColor: '#7b8794', fillOpacity: 1
+        })
+          .bindTooltip(node.name, { direction: 'top', offset: [0, -5] })
+          .on('click', () => onNodeClick(node))
+          .addTo(nodeLayer);
+      });
+    }
+
+    function popupContent(incident) {
+      const content = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = `${incident.type[0].toUpperCase()}${incident.type.slice(1)} · severity ${incident.severity}`;
+      const description = document.createElement('div');
+      description.textContent = incident.description || 'No description provided.';
+      content.append(title, description);
+      return content;
+    }
+
+    function drawIncidents() {
+      incidentLayer.clearLayers();
+      state.incidents.forEach(incident => {
+        const road = roadById(incident.road_id);
+        if (!road) return;
+        const from = nodeById(road.from), to = nodeById(road.to);
+        if (!from || !to) return;
+        const symbols = { closure: '×', accident: '▲', obstruction: '!' };
+        const icon = L.divIcon({
+          className: `incident-pin incident-${incident.type}`,
+          html: symbols[incident.type] || '!',
+          iconSize: [27, 27],
+          iconAnchor: [13, 13]
+        });
+        L.marker([(from.lat + to.lat) / 2, (from.lng + to.lng) / 2], { icon })
+          .bindPopup(popupContent(incident))
+          .addTo(incidentLayer);
+      });
+    }
+
+    function renderIncidents() {
+      const list = document.getElementById('incidents');
+      list.replaceChildren();
+      if (!state.incidents.length) {
+        list.textContent = 'No active incidents.';
+        return;
+      }
+      state.incidents.forEach(incident => {
+        const row = document.createElement('div');
+        row.className = 'incident-row';
+        const copy = document.createElement('div');
+        copy.className = 'incident-copy';
+        copy.textContent = `${incident.type[0].toUpperCase()}${incident.type.slice(1)} · severity ${incident.severity}`;
+        const description = document.createElement('div');
+        description.className = 'incident-meta';
+        description.textContent = incident.description || 'No description provided.';
+        const road = roadById(incident.road_id);
+        const roadName = document.createElement('div');
+        roadName.className = 'incident-meta';
+        roadName.textContent = road ? road.name : incident.road_id;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'resolve';
+        button.textContent = 'Resolve';
+        button.addEventListener('click', () => resolveIncident(incident, button));
+        row.append(copy, description, roadName, button);
+        list.append(row);
+      });
+    }
+
+    async function refreshIncidents() {
+      state.incidents = await requestJson('/incidents?status=active');
+      renderIncidents();
+      drawIncidents();
+    }
+
+    function clearRoutes() {
+      routeLayer.clearLayers();
+      highlightLayer.clearLayers();
+    }
+
+    function routePoints(route) {
+      return route.node_ids.map(id => {
+        const node = nodeById(id);
+        return node ? [node.lat, node.lng] : null;
+      }).filter(Boolean);
+    }
+
+    function letterMarker(letter, color) {
+      return L.divIcon({
+        className: '',
+        html: `<span class="route-letter" style="display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50%;background:${color};color:white;font:bold 14px sans-serif;box-shadow:0 1px 5px #0005">${letter}</span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+    }
+
+    function fitRoute(route) {
+      const points = routePoints(route);
+      if (points.length > 1) map.fitBounds(L.latLngBounds(points).pad(.18), { maxZoom: 15 });
+      else if (points.length === 1) map.setView(points[0], 15);
+    }
+
+    async function roadGeometry(road, fromId, toId) {
+      const start = nodeById(road.from), end = nodeById(road.to);
+      if (!start || !end) return [];
+      const fallback = [[start.lat, start.lng], [end.lat, end.lng]];
+      if (!state.geometryCache.has(road.id)) {
+        const geometryPromise = (async () => {
+          // OSRM geometry is only for visual display; routing and costs still come from SafeRoute backend.
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 3000);
+          try {
+            const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`;
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok) return fallback;
+            const result = await response.json();
+            const coordinates = result.routes?.[0]?.geometry?.coordinates;
+            if (result.code !== 'Ok' || !Array.isArray(coordinates) || coordinates.length < 2) {
+              return fallback;
+            }
+            return coordinates.map(([lng, lat]) => [lat, lng]);
+          } catch {
+            return fallback;
+          } finally {
+            clearTimeout(timeout);
+          }
+        })();
+        state.geometryCache.set(road.id, geometryPromise);
+      }
+      const geometry = await state.geometryCache.get(road.id);
+      return fromId === road.from && toId === road.to ? geometry : [...geometry].reverse();
+    }
+
+    async function routeSegmentGeometry(route) {
+      return Promise.all(route.road_ids.map((roadId, index) => {
+        const road = roadById(roadId);
+        const fromId = route.node_ids[index], toId = route.node_ids[index + 1];
+        if (!road) {
+          const from = nodeById(fromId), to = nodeById(toId);
+          return from && to ? [[from.lat, from.lng], [to.lat, to.lng]] : [];
+        }
+        return roadGeometry(road, fromId, toId);
+      }));
+    }
+
+    function fitRouteGeometry(route, segments) {
+      const points = segments.flat();
+      if (points.length > 1) map.fitBounds(L.latLngBounds(points).pad(.18), { maxZoom: 15 });
+      else fitRoute(route);
+    }
+
+    async function drawRoutes() {
+      const version = ++state.drawVersion;
+      const geometries = await Promise.all(state.routes.map(routeSegmentGeometry));
+      if (version !== state.drawVersion) return;
+      clearRoutes();
+      state.routes.forEach((route, index) => {
+        const segments = geometries[index].filter(points => points.length);
+        if (!segments.length) {
+          const points = routePoints(route);
+          if (points.length) segments.push(points);
+        }
+        if (!segments.length) return;
+        if (index === state.selectedRoute) {
+          segments.forEach(points => {
+            L.polyline(points, { color: '#fff', weight: 10, opacity: .95 }).addTo(routeLayer);
+            L.polyline(points, { color: '#1a73e8', weight: 6, opacity: .98 }).addTo(routeLayer);
+          });
+          const start = nodeById(route.node_ids[0]);
+          const end = nodeById(route.node_ids[route.node_ids.length - 1]);
+          if (start) L.marker([start.lat, start.lng], { icon: letterMarker('A', '#188038'), keyboard: false }).addTo(routeLayer);
+          if (end) L.marker([end.lat, end.lng], { icon: letterMarker('B', '#d93025'), keyboard: false }).addTo(routeLayer);
+        } else {
+          segments.forEach(points => {
+            L.polyline(points, {
+              color: '#687385', weight: 4, opacity: .8, dashArray: '8 8'
+            }).addTo(routeLayer);
+          });
+        }
+      });
+      const selected = state.routes[state.selectedRoute];
+      if (selected) fitRouteGeometry(selected, geometries[state.selectedRoute]);
+    }
+
+    function formatDistance(km) {
+      return `${Number(km).toFixed(1)} km`;
+    }
+
+    function formatTime(cost) {
+      return `${Math.max(1, Math.round(Number(cost) / 30 * 60))} min`;
+    }
+
+    function changedReason(route) {
+      if (!route.differs_from_no_incident_route) return '';
+      const usedRoads = new Set(route.road_ids);
+      const relevant = state.incidents.find(item =>
+        item.type === 'closure' && !usedRoads.has(item.road_id)
+      ) || state.incidents.find(item => route.incident_ids.includes(item.id))
+        || state.incidents[0];
+      if (!relevant) return 'Route changed to avoid an active incident.';
+      const road = roadById(relevant.road_id);
+      return `Route changed to avoid: ${relevant.type} on ${road ? road.name : relevant.road_id}`;
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById('route-tabs');
+      tabs.replaceChildren();
+      state.routes.forEach((route, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'route-tab';
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-selected', String(index === state.selectedRoute));
+        button.setAttribute('aria-pressed', String(index === state.selectedRoute));
+        const title = document.createElement('strong');
+        title.textContent = index === 0 ? 'Fastest' : `Alternative ${index}`;
+        const summary = document.createElement('small');
+        summary.textContent = `${formatTime(route.total_cost)} · ${formatDistance(route.total_distance_km)}`;
+        button.append(title, summary);
+        button.addEventListener('click', () => {
+          state.selectedRoute = index;
+          renderResult();
+        });
+        tabs.append(button);
+      });
+    }
+
+    function bearing(from, to) {
+      const radians = Math.PI / 180;
+      const lat1 = from.lat * radians, lat2 = to.lat * radians;
+      const deltaLng = (to.lng - from.lng) * radians;
+      const y = Math.sin(deltaLng) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2)
+        - Math.sin(lat1) * Math.cos(lat2) * Math.cos(deltaLng);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function turnIcon(change) {
+      const angle = ((change + 540) % 360) - 180;
+      if (Math.abs(angle) < 25) return '↑';
+      if (angle < -150) return '←';
+      if (angle > 150) return '→';
+      if (angle < -55) return '↖';
+      if (angle > 55) return '↗';
+      return angle < 0 ? '↖' : '↗';
+    }
+
+    function makeStep(icon, text, segmentIndex) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'step';
+      const marker = document.createElement('span');
+      marker.className = 'step-icon';
+      marker.setAttribute('aria-hidden', 'true');
+      marker.textContent = icon;
+      const copy = document.createElement('span');
+      copy.textContent = text;
+      button.append(marker, copy);
+      if (segmentIndex !== null) button.addEventListener('click', () => focusSegment(segmentIndex));
+      return button;
+    }
+
+    function renderSteps(route) {
+      const steps = document.getElementById('steps');
+      steps.replaceChildren();
+      const startName = route.node_names[0] || 'origin';
+      steps.append(makeStep('●', `Start at ${startName}`, null));
+      let previousBearing = null;
+      route.road_ids.forEach((roadId, index) => {
+        const road = roadById(roadId);
+        const from = nodeById(route.node_ids[index]);
+        const to = nodeById(route.node_ids[index + 1]);
+        if (!from || !to) return;
+        const currentBearing = bearing(from, to);
+        let icon = '↑';
+        if (previousBearing !== null) {
+          icon = turnIcon(currentBearing - previousBearing);
+        }
+        previousBearing = currentBearing;
+        const text = `Continue to ${to.name} via ${road ? road.name : roadId} (${formatDistance(road ? road.distance_km : 0)})`;
+        steps.append(makeStep(icon, text, index));
+      });
+      const destination = route.node_names[route.node_names.length - 1] || startName;
+      steps.append(makeStep('●', `Arrive at ${destination}`, null));
+    }
+
+    async function focusSegment(index) {
+      const route = state.routes[state.selectedRoute];
+      const road = roadById(route.road_ids[index]);
+      const fromId = route.node_ids[index], toId = route.node_ids[index + 1];
+      const from = nodeById(fromId), to = nodeById(toId);
+      if (!from || !to) return;
+      const points = road
+        ? await roadGeometry(road, fromId, toId)
+        : [[from.lat, from.lng], [to.lat, to.lng]];
+      if (state.routes[state.selectedRoute] !== route || !points.length) return;
+      highlightLayer.clearLayers();
+      L.polyline(points, { color: '#fff', weight: 14, opacity: 1 }).addTo(highlightLayer);
+      L.polyline(points, { color: '#0b57d0', weight: 8, opacity: 1 }).addTo(highlightLayer);
+      map.fitBounds(L.latLngBounds(points).pad(.5), { maxZoom: 16 });
+    }
+
+    function renderResult() {
+      const route = state.routes[state.selectedRoute];
+      if (!route) return;
+      document.getElementById('result-card').style.display = 'block';
+      document.getElementById('result-summary').replaceChildren();
+      const time = document.createElement('span');
+      time.textContent = `${formatTime(route.total_cost)} (${formatDistance(route.total_distance_km)})`;
+      const estimated = document.createElement('span');
+      estimated.className = 'estimated';
+      estimated.textContent = 'estimated';
+      document.getElementById('result-summary').append(time, estimated);
+      renderTabs();
+      const banner = document.getElementById('changed-banner');
+      const reason = changedReason(route);
+      banner.textContent = reason;
+      banner.style.display = reason ? 'block' : 'none';
+      renderSteps(route);
+      drawRoutes();
+    }
+
+    async function getDirections(toastText) {
+      if (!originSelect.value || !destinationSelect.value) {
+        showStatus('Choose a starting point and destination to get directions.', 'info');
+        return false;
+      }
+      findButton.disabled = true;
+      findButton.textContent = 'Finding route…';
+      state.drawVersion += 1;
+      showStatus('', '');
+      highlightLayer.clearLayers();
+      try {
+        const data = await requestJson('/route', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            origin: originSelect.value,
+            destination: destinationSelect.value,
+            alternatives: 2
+          })
+        });
+        state.routes = [data.best_route, ...data.alternatives];
+        state.selectedRoute = 0;
+        renderResult();
+        if (toastText) showToast(toastText);
+        return true;
+      } catch (error) {
+        state.routes = [];
+        clearRoutes();
+        document.getElementById('result-card').style.display = 'none';
+        showStatus(error.message, 'error');
+        return false;
+      } finally {
+        findButton.disabled = false;
+        findButton.textContent = 'Get directions';
+      }
+    }
+
+    async function reportIncident() {
+      const roadId = document.getElementById('road').value;
+      if (!roadId) {
+        showStatus('Choose the affected road before reporting.', 'info');
+        return;
+      }
+      const button = document.getElementById('report');
+      button.disabled = true;
+      button.textContent = 'Reporting…';
+      showStatus('', '');
+      const type = document.getElementById('type').value;
+      try {
+        await requestJson('/incidents', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            road_id: roadId,
+            type,
+            severity: Number(document.getElementById('severity').value),
+            description: document.getElementById('description').value.trim() || `${type} reported from map`
+          })
+        });
+        await refreshIncidents();
+        await getDirections(`${type[0].toUpperCase()}${type.slice(1)} reported. Route updated.`);
+      } catch (error) {
+        showStatus(error.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Report';
+      }
+    }
+
+    async function resolveIncident(incident, button) {
+      button.disabled = true;
+      button.textContent = 'Resolving…';
+      showStatus('', '');
+      try {
+        await requestJson(`/incidents/${incident.id}`, { method: 'DELETE' });
+        await refreshIncidents();
+        await getDirections(`${incident.type[0].toUpperCase()}${incident.type.slice(1)} resolved. Route updated.`);
+      } catch (error) {
+        showStatus(error.message, 'error');
+        button.disabled = false;
+        button.textContent = 'Resolve';
+      }
+    }
+
+    async function loadMapData() {
+      const data = await requestJson('/roads');
+      state.nodes = data.nodes;
+      state.roads = data.edges;
+      state.nodes.forEach(node => {
+        addOption(originSelect, node.id, node.name);
+        addOption(destinationSelect, node.id, node.name);
+      });
+      state.roads.forEach(road => addOption(document.getElementById('road'), road.id, road.name));
+      drawIntersections();
+      drawRoadNetwork();
+      await refreshIncidents();
+      const points = state.nodes.map(node => [node.lat, node.lng]);
+      if (points.length) map.fitBounds(L.latLngBounds(points).pad(.08));
+      setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    findButton.addEventListener('click', () => getDirections());
+    document.getElementById('swap').addEventListener('click', () => {
+      const previousOrigin = originSelect.value;
+      originSelect.value = destinationSelect.value;
+      destinationSelect.value = previousOrigin;
+      state.clickCount = originSelect.value && destinationSelect.value ? 2 : 0;
+    });
+    document.getElementById('show-network').addEventListener('change', drawRoadNetwork);
+    document.getElementById('report').addEventListener('click', reportIncident);
+
+    loadMapData().catch(error => showStatus(error.message, 'error'));
   </script>
 </body>
 </html>
