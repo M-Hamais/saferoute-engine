@@ -98,6 +98,10 @@ def _route_data(
     total_time = sum(costs[edge.id] for edge in edges)
     street_distance = sum(edge.distance_km for edge in edges if edge.road_class == "street")
     main_distance = sum(edge.distance_km for edge in edges if edge.road_class != "street")
+    straight_line = graph.haversine_km(
+        graph.nodes[node_ids[0]], graph.nodes[node_ids[-1]]
+    )
+    route_distance = sum(edge.distance_km for edge in edges)
     return {
         "node_ids": node_ids,
         "node_names": [graph.nodes[node_id].name for node_id in node_ids],
@@ -113,7 +117,12 @@ def _route_data(
             }
             for edge in edges
         ],
-        "total_distance_km": round(sum(edge.distance_km for edge in edges), 3),
+        "total_distance_km": round(route_distance, 3),
+        "straight_line_km": round(straight_line, 3),
+        "detour_factor": round(
+            max(1.0, route_distance / straight_line) if straight_line else 1.0,
+            2,
+        ),
         "total_cost": round(total_time, 1),
         "total_time_seconds": round(total_time, 1),
         "estimated_minutes": round(total_time / 60, 1),

@@ -160,58 +160,20 @@
     button:hover { background: #1765cc; }
     button:disabled { opacity: .65; cursor: wait; }
     #find { width: 100%; min-height: 43px; margin-top: 14px; }
-    .travel-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 14px; }
-    .travel-options .field-label { margin: 0; }
-    .travel-options select { min-height: 37px; }
-    .travel-options .network-toggle { margin: 2px 0 0; }
     .network-toggle { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #4d5663; font-size: 13px; }
     .network-toggle input { width: 16px; min-height: 16px; margin: 0; accent-color: var(--blue); }
-    .budget-controls { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .budget-controls h3 { margin: 0 0 9px; font-size: 13px; }
     .budget-input-row { display: flex; align-items: center; gap: 8px; color: #4d5663; font-size: 13px; }
-    .budget-input-row input { width: 76px; min-height: 36px; text-align: center; }
-    .budget-chips { display: flex; gap: 6px; margin-top: 8px; }
-    .budget-chip { width: auto; min-height: 27px; padding: 4px 9px; color: #315b91; background: #eef4ff; font-size: 11px; }
-    .budget-chip:hover { background: #dce9ff; }
-    #plan-budget, #show-reachable { width: 100%; min-height: 38px; margin-top: 9px; }
-    #show-reachable { border: 1px solid #d5dbe3; color: var(--blue); background: white; }
-    #show-reachable:hover { background: #eef4ff; }
-    .map-hint { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
     #map { width: 100%; height: 100%; background: #e8edf2; }
     #status { display: none; margin: 12px 0 0; padding: 10px 11px; border-radius: 7px; font-size: 13px; line-height: 1.4; }
     #status.error { display: block; color: #a52714; background: #fce8e6; }
     #status.info { display: block; color: #174ea6; background: #e8f0fe; }
-    #result-card { display: none; }
-    #budget-card { display: none; }
-    .budget-banner { padding: 11px 12px; border-radius: 8px; font-size: 14px; font-weight: 650; line-height: 1.4; }
-    .budget-banner.on_time { color: #137333; background: #e6f4ea; }
-    .budget-banner.tight { color: #8a5a00; background: #fef7e0; }
-    .budget-banner.too_late { color: #a52714; background: #fce8e6; }
-    .budget-suggestions { margin: 10px 0 0; padding-left: 20px; color: #4d5663; font-size: 12px; line-height: 1.5; }
-    .vehicle-comparison { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .vehicle-time { padding: 5px 8px; border-radius: 14px; color: #4d5663; background: #f1f3f4; font-size: 11px; }
     .vehicle-time.fits { color: #137333; background: #e6f4ea; }
     .vehicle-time.misses { color: #a52714; background: #fce8e6; }
-    .budget-route-list { display: grid; gap: 8px; margin-top: 12px; }
-    .budget-route { width: 100%; padding: 10px; border: 1px solid var(--line); color: #303844; background: white; text-align: left; }
-    .budget-route:hover, .budget-route.selected { border-color: var(--blue); background: #f4f8ff; }
-    .budget-route-heading { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
-    .budget-route-reason { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 400; }
-    .reliability-track { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 4px; background: #e8eaed; }
-    .reliability-fill { height: 100%; border-radius: inherit; background: #188038; }
-    .budget-empty { margin: 10px 0 0; color: #a52714; font-size: 12px; }
-    .countdown-controls { display: flex; gap: 8px; margin-top: 12px; }
-    .countdown-controls button { flex: 1; min-height: 35px; }
-    #stop-countdown { color: var(--blue); background: #eef4ff; }
-    #countdown-display { margin: 9px 0 0; padding: 9px; border-radius: 7px; color: #137333; background: #e6f4ea; font-size: 12px; font-weight: 600; }
-    #countdown-display.amber { color: #8a5a00; background: #fef7e0; }
-    #countdown-display.red { color: #a52714; background: #fce8e6; }
     #reachable-legend { display: none; margin-top: 10px; color: #4d5663; font-size: 11px; line-height: 1.6; }
     .legend-dot { display: inline-block; width: 9px; height: 9px; margin: 0 4px 0 8px; border-radius: 50%; }
     .legend-dot:first-child { margin-left: 0; }
-    .result-summary { margin: 0 0 12px; font-size: 21px; font-weight: 700; letter-spacing: -.3px; }
-    .estimated { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
-    .route-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .route-tabs { overflow-x: auto; }
     .route-tab {
       flex: 1 0 auto;
       min-width: 90px;
@@ -224,10 +186,6 @@
     }
     .route-tab:hover { background: #f6f9fe; }
     .route-tab[aria-pressed="true"] { border-color: var(--blue); color: #174ea6; background: #eef4ff; }
-    .route-tab strong, .route-tab small { display: block; }
-    .route-tab strong { font-size: 12px; }
-    .route-tab small { margin-top: 4px; color: var(--muted); font-size: 11px; }
-    #changed-banner { display: none; margin-top: 12px; padding: 10px; border-radius: 7px; color: #765500; background: #fef7e0; font-size: 12px; line-height: 1.4; }
     #steps { margin: 13px -4px 0; padding: 0; list-style: none; }
     .step {
       display: flex;
@@ -249,9 +207,6 @@
     .road-badge { padding: 2px 6px; border-radius: 9px; color: #536273; background: #edf1f5; font-size: 10px; font-weight: 650; }
     .road-badge.street { color: #345b8b; background: #e8f0fb; }
     .step-time { color: var(--muted); font-size: 11px; }
-    .route-comparison { margin: 9px 0 0; color: #4d5663; font-size: 12px; line-height: 1.45; }
-    .route-explanation { color: #174ea6; }
-    #nearby-card { display: none; }
     .nearby-place {
       display: flex;
       align-items: center;
@@ -276,7 +231,6 @@
     details h2 { margin: 0; }
     .form-grid { display: grid; gap: 11px; padding-top: 15px; }
     #report { min-height: 40px; }
-    .active-title { margin: 17px 0 7px; color: #4d5663; font-size: 12px; font-weight: 650; }
     #incidents { font-size: 13px; }
     .incident-row { padding: 10px 0; border-top: 1px solid var(--line); }
     .incident-copy { color: #3c4653; line-height: 1.4; }
@@ -343,138 +297,264 @@
       0% { transform: scale(.55); opacity: .8; }
       100% { transform: scale(1.45); opacity: 0; }
     }
-    @media (max-width: 760px) {
-      body { height: auto; min-height: 100vh; overflow: auto; }
-      main { min-height: 100vh; height: auto; display: flex; flex-direction: column; }
-      aside { max-height: 54vh; min-height: 300px; }
-      .sidebar-scroll { overscroll-behavior: contain; }
-      #map { flex: 1 0 46vh; min-height: 46vh; }
-      #toast { bottom: 14px; width: max-content; max-width: calc(100vw - 28px); }
+    main { grid-template-columns: 360px minmax(0, 1fr); }
+    aside { width: 360px; overflow: visible; }
+    .brand { padding: 11px 15px; }
+    .brand-mark { width: 29px; height: 29px; border-radius: 9px; font-size: 17px; }
+    .brand h1 { font-size: 16px; }
+    #sidebar-toggle { display: none; margin-left: auto; padding: 6px 9px; }
+    .sidebar-scroll { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; overflow: auto; }
+    .sidebar-scroll > * { flex: 0 0 auto; }
+    details.card { margin: 0; padding: 0; }
+    .options-content { padding: 2px 10px 10px; }
+    .options-content .network-toggle { margin: 7px 0; font-size: 11px; }
+    .option-action { width: 100%; min-height: 31px; margin-top: 4px; font-size: 11px; }
+    #reachable-legend { margin-top: 7px; font-size: 10px; }
+    #status[hidden], #budget-suggestions[hidden], #countdown-display:not(.visible),
+    #route-content[hidden] { display: none; }
+    .emergency-tools { display: flex; justify-content: space-between; gap: 4px; }
+    .emergency-tool {
+      display: grid; place-items: center; width: 39px; height: 34px; padding: 0;
+      border: 1px solid var(--line); color: #3c4653; background: #fff; font-size: 17px;
+    }
+    .emergency-tool:hover { color: var(--blue); background: #eef4ff; }
+    .emergency-numbers { margin: -5px 1px 0; color: var(--muted); font-size: 10px; }
+    .route-inputs { display: grid; gap: 7px; }
+    .field-heading { margin-bottom: 4px; }
+    .field-heading .field-label, .route-inputs > .field-label { margin: 0; font-size: 11px; }
+    .location-button, .pick-button {
+      display: inline-grid; place-items: center; width: 31px; min-height: 31px;
+      margin: 0; padding: 0; border-radius: 7px; font-size: 15px;
+    }
+    .picker-row { grid-template-columns: minmax(0, 1fr) 31px; gap: 5px; }
+    .search-shell input { min-height: 38px; padding: 7px 62px 7px 10px; font-size: 13px; }
+    .search-action { top: 3px; width: 28px; min-height: 30px; }
+    .search-clear { right: 31px; }
+    .search-arrow { right: 1px; }
+    .swap-row { height: 22px; }
+    .connector { height: 18px; }
+    .swap-button { min-height: 24px; padding: 2px 7px; }
+    .field-note { font-size: 10px; }
+    .vehicle-budget-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; align-items: end; }
+    .vehicle-budget-row > div:first-child { min-width: 0; }
+    .vehicle-budget-row select, #budget-minutes { min-height: 36px; padding: 6px 8px; font-size: 12px; }
+    .budget-controls { margin: 0; padding: 0; border: 0; }
+    .budget-input-row { gap: 5px; white-space: nowrap; font-size: 11px; }
+    #budget-minutes { width: 48px; text-align: center; }
+    .budget-chips { display: none; justify-content: flex-end; gap: 4px; margin-top: 5px; }
+    .budget-controls:focus-within .budget-chips { display: flex; }
+    .budget-chip { min-height: 23px; padding: 2px 7px; }
+    #find { min-height: 40px; margin: 0; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .section-toggle { min-height: 37px; padding: 7px 10px; color: #3c4653; font-size: 12px; font-weight: 650; }
+    .section-toggle::after { content: "⌄"; font-size: 16px; }
+    details[open] .section-toggle::after { content: "⌃"; }
+    .section-toggle h2 { margin: 0; font-size: 12px; font-weight: 650; }
+    details .form-grid { gap: 8px; padding: 8px 10px 10px; }
+    details select, details input { min-height: 35px; padding: 6px 8px; font-size: 12px; }
+    #report { min-height: 34px; }
+    #active-incidents-section[hidden] { display: none; }
+    #incidents { padding: 0 10px 8px; }
+    .incident-row { padding: 7px 0; }
+    .active-title { display: none; }
+    #map-area { position: relative; min-width: 0; min-height: 0; height: 100%; }
+    #map { width: 100%; height: 100%; }
+    #result-panel {
+      position: absolute; z-index: 1000; left: 50%; bottom: 16px;
+      display: block; width: min(720px, 92%); max-height: 72%;
+      overflow: auto; padding: 12px 14px; border: 1px solid #e8ebef;
+      border-radius: 14px; background: #fff; box-shadow: 0 5px 24px #20212430;
+      visibility: hidden; opacity: 0; pointer-events: none; transform: translate(-50%, 18px);
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    }
+    #result-panel.visible { visibility: visible; opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+    #panel-close {
+      position: absolute; top: 7px; right: 8px; z-index: 1; width: 29px; min-height: 29px;
+      padding: 0; border-radius: 50%; color: #586273; background: #f1f3f4; font-size: 18px;
+    }
+    #status { display: none; margin: 0 30px 9px 0; padding: 8px 10px; border-radius: 7px; font-size: 12px; }
+    #status.error { display: block; color: #a52714; background: #fce8e6; }
+    #status.info { display: block; color: #174ea6; background: #e8f0fe; }
+    #budget-strip { display: none; margin: -12px -14px 10px; padding: 9px 42px 9px 14px; font-size: 12px; font-weight: 650; }
+    #budget-strip.on_time { display: block; color: #137333; background: #e6f4ea; }
+    #budget-strip.tight { display: block; color: #8a5a00; background: #fef7e0; }
+    #budget-strip.too_late { display: block; color: #a52714; background: #fce8e6; }
+    #budget-suggestions { margin: 4px 0 0; padding-left: 17px; font-size: 10px; font-weight: 400; }
+    #route-content { display: none; }
+    .result-numbers { display: grid; grid-template-columns: 1.15fr 1fr 1fr auto; align-items: center; gap: 12px; padding-right: 28px; }
+    .route-metric { display: grid; gap: 2px; min-width: 0; }
+    .route-metric-label { color: var(--muted); font-size: 10px; }
+    .route-metric strong { font-size: 20px; font-weight: 700; white-space: nowrap; }
+    #arrival-time.countdown-active { color: #137333; }
+    #countdown-display { display: none; margin: 0; padding: 0; color: #137333; background: none; font-size: 22px; font-weight: 750; white-space: nowrap; }
+    #countdown-display.visible { display: block; }
+    #countdown-display.amber { color: #a66a00; background: none; }
+    #countdown-display.red { color: #c5221f; background: none; }
+    .route-status-badge { padding: 5px 8px; border-radius: 12px; color: #315b91; background: #eef4ff; font-size: 10px; white-space: nowrap; }
+    .route-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; color: #596575; font-size: 10px; }
+    .route-meta:empty { display: none; }
+    .route-tabs { display: none; gap: 6px; margin-top: 9px; overflow-x: auto; }
+    .route-tabs.visible { display: flex; }
+    .route-tab { flex: 0 0 auto; min-width: 0; padding: 5px 9px; border: 1px solid var(--line); border-radius: 15px; font-size: 10px; }
+    .route-tab strong, .route-tab small { display: inline; }
+    .route-tab small { margin-left: 4px; font-size: 9px; }
+    .panel-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .panel-actions button { min-height: 29px; padding: 5px 9px; border: 1px solid var(--line); color: #315b91; background: #fff; font-size: 10px; }
+    .panel-actions button:hover { background: #eef4ff; }
+    .panel-actions button.primary { color: #fff; background: var(--blue); }
+    .panel-drawer { max-height: 40vh; overflow: auto; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+    #steps { margin: 0; padding: 0; }
+    .step { padding: 6px; font-size: 11px; }
+    #vehicle-comparison { display: flex; flex-wrap: wrap; gap: 5px; }
+    .vehicle-time { font-size: 10px; }
+    #place-results { display: none; margin: 9px 0 0; }
+    #place-results.visible { display: block; }
+    #place-results-title { margin: 0 0 5px; color: #4d5663; font-size: 10px; font-weight: 650; }
+    #nearby-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .nearby-place { display: block; min-width: 0; margin: 0; padding: 7px 8px; border-radius: 8px; text-align: left; }
+    .nearby-place-name, .nearby-place-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nearby-place-name { font-size: 10px; }
+    .nearby-place-meta { margin-top: 3px; font-size: 9px; }
+    .detour-summary { margin: 3px 0 0; font-size: 9px; }
+    .detour-summary.high { color: #8a5a00; }
+    .leaflet-control-attribution { margin-bottom: calc(var(--panel-height, 0px) + 22px) !important; }
+    #toast { bottom: calc(var(--panel-height, 0px) + 25px); max-width: 90%; }
+    @media (max-width: 800px) {
+      body { height: 100vh; height: 100dvh; overflow: hidden; }
+      main { display: block; height: 100%; }
+      aside { position: absolute; z-index: 1100; top: 0; left: 0; width: min(100%, 390px); height: auto; max-height: 90%; border-radius: 0 0 12px 0; }
+      .brand { min-height: 50px; }
+      #sidebar-toggle { display: block; }
+      .sidebar-scroll { display: none; max-height: calc(90dvh - 50px); overflow: auto; }
+      aside.expanded .sidebar-scroll { display: flex; }
+      #map-area { position: absolute; inset: 0; height: 100%; }
+      #result-panel { bottom: 8px; width: 100%; max-height: 58%; border-radius: 14px 14px 0 0; }
+      .leaflet-control-attribution { margin-bottom: calc(var(--panel-height, 0px) + 12px) !important; }
+      .result-numbers { gap: 7px; grid-template-columns: 1.1fr 1fr .8fr auto; }
+      .route-metric strong { font-size: 16px; }
+      #countdown-display { font-size: 18px; }
+      #toast { bottom: calc(var(--panel-height, 0px) + 16px); }
+    }
+    @media (max-width: 430px) {
+      .route-meta { gap: 4px 8px; }
+      .result-numbers { grid-template-columns: 1fr 1fr .8fr; }
+      .route-status-badge { grid-column: 1 / -1; justify-self: start; }
+      #nearby-places { grid-template-columns: 1fr; }
+      .nearby-place { display: flex; align-items: center; justify-content: space-between; }
+      .nearby-place-name, .nearby-place-meta { max-width: 65%; }
     }
   </style>
 </head>
 <body>
   <main>
-    <aside>
+    <aside id="sidebar">
       <header class="brand">
         <span class="brand-mark" aria-hidden="true">S</span>
         <h1>SafeRoute directions</h1>
+        <button type="button" id="sidebar-toggle" aria-expanded="false">Plan</button>
       </header>
       <div class="sidebar-scroll">
-        <section class="card" aria-labelledby="directions-title">
-          <h2 id="directions-title">Plan your route</h2>
+        <nav class="emergency-tools" aria-label="Nearby emergency services and amenities">
+          <button type="button" class="emergency-tool" data-place="hospital" title="Nearby hospitals" aria-label="Nearby hospitals">✚</button>
+          <button type="button" class="emergency-tool" data-place="police station" title="Nearby police" aria-label="Nearby police">♙</button>
+          <button type="button" class="emergency-tool" data-place="fire station" title="Nearby fire stations" aria-label="Nearby fire stations">♨</button>
+          <button type="button" class="emergency-tool" data-place="pharmacy" title="Nearby pharmacies" aria-label="Nearby pharmacies">✚</button>
+          <button type="button" class="emergency-tool" data-place="fuel station" title="Nearby fuel" aria-label="Nearby fuel">⛽</button>
+          <button type="button" class="emergency-tool" data-place="restaurant" title="Nearby food" aria-label="Nearby food">🍴</button>
+          <button type="button" class="emergency-tool" data-place="shop" title="Nearby shops" aria-label="Nearby shops">⌂</button>
+        </nav>
+        <p class="emergency-numbers">Rescue 1122 · Police 15 · Fire 16</p>
+
+        <section class="route-inputs" aria-label="Route inputs">
           <div class="field-heading">
-            <label class="field-label" for="origin-search">Starting point</label>
-            <button type="button" class="location-button" id="use-location">
-              <span aria-hidden="true">◎</span> Use my current location
-            </button>
+            <label class="field-label" for="origin-search">From</label>
+            <div>
+              <button type="button" class="location-button" id="use-location" title="Use my current location" aria-label="Use my current location">◎</button>
+              <button type="button" class="pick-button" id="origin-pick" title="Pick start on map" aria-label="Pick start on map">⌖</button>
+            </div>
           </div>
           <div class="picker" id="origin-picker">
             <div class="picker-row">
               <div class="search-shell">
                 <input id="origin-search" type="text" role="combobox" aria-autocomplete="list"
                   aria-expanded="false" aria-controls="origin-suggestions" autocomplete="off"
-                  placeholder="Search starting point">
+                  placeholder="Choose a start">
                 <button type="button" class="search-action search-clear" id="origin-clear"
                   aria-label="Clear starting point">×</button>
                 <button type="button" class="search-action search-arrow" id="origin-arrow"
                   aria-label="Show intersections">▾</button>
                 <div class="suggestions" id="origin-suggestions" role="listbox" hidden></div>
               </div>
-              <button type="button" class="pick-button" id="origin-pick">Pick on map</button>
             </div>
             <p class="field-note" id="origin-note"></p>
           </div>
           <select id="origin" aria-label="Selected starting intersection" hidden>
             <option value="">Choose an intersection</option>
           </select>
-          <div class="swap-row">
-            <span class="connector" aria-hidden="true"></span>
+          <div class="swap-row"><span class="connector" aria-hidden="true"></span>
             <button type="button" class="swap-button" id="swap" aria-label="Swap origin and destination">⇅ Swap</button>
           </div>
-          <label class="field-label" for="destination-search">Destination</label>
+          <div class="field-heading">
+            <label class="field-label" for="destination-search">To</label>
+            <button type="button" class="pick-button" id="destination-pick" title="Pick destination on map" aria-label="Pick destination on map">⌖</button>
+          </div>
           <div class="picker" id="destination-picker">
             <div class="picker-row">
               <div class="search-shell">
                 <input id="destination-search" type="text" role="combobox" aria-autocomplete="list"
                   aria-expanded="false" aria-controls="destination-suggestions" autocomplete="off"
-                  placeholder="Search destination">
+                  placeholder="Choose a destination">
                 <button type="button" class="search-action search-clear" id="destination-clear"
                   aria-label="Clear destination">×</button>
                 <button type="button" class="search-action search-arrow" id="destination-arrow"
                   aria-label="Show intersections">▾</button>
                 <div class="suggestions" id="destination-suggestions" role="listbox" hidden></div>
               </div>
-              <button type="button" class="pick-button" id="destination-pick">Pick on map</button>
             </div>
             <p class="field-note" id="destination-note"></p>
           </div>
           <select id="destination" aria-label="Selected destination intersection" hidden>
             <option value="">Choose an intersection</option>
           </select>
-          <div class="travel-options">
-            <label class="field-label" for="vehicle">Vehicle profile</label>
+          <div class="vehicle-budget-row">
+            <div>
+              <label class="field-label" for="vehicle">Vehicle</label>
             <select id="vehicle">
               <option value="ambulance" selected>Ambulance</option>
               <option value="fire_truck">Fire truck</option>
               <option value="car">Car</option>
               <option value="motorcycle">Motorcycle</option>
             </select>
-            <label class="network-toggle"><input id="allow-streets" type="checkbox" checked> Allow streets / shortcuts</label>
+            </div>
+            <div class="budget-controls">
+              <label class="budget-input-row" for="budget-minutes">I have
+                <input id="budget-minutes" type="number" min="0.1" max="240" step="0.1" placeholder="min" title="Optional time budget">
+                min
+              </label>
+              <div class="budget-chips" aria-label="Quick time budgets">
+                <button type="button" class="budget-chip" data-minutes="5">5</button>
+                <button type="button" class="budget-chip" data-minutes="10">10</button>
+                <button type="button" class="budget-chip" data-minutes="15">15</button>
+                <button type="button" class="budget-chip" data-minutes="30">30</button>
+              </div>
+            </div>
           </div>
           <button type="button" id="find">Get directions</button>
-          <label class="network-toggle"><input id="show-network" type="checkbox"> Show road network</label>
-          <div class="budget-controls">
-            <h3>Time budget</h3>
-            <label class="budget-input-row" for="budget-minutes">
-              I have <input id="budget-minutes" type="number" min="0.1" max="240" step="0.1" value="15">
-              minutes
-            </label>
-            <div class="budget-chips" aria-label="Quick time budgets">
-              <button type="button" class="budget-chip" data-minutes="5">5</button>
-              <button type="button" class="budget-chip" data-minutes="10">10</button>
-              <button type="button" class="budget-chip" data-minutes="15">15</button>
-              <button type="button" class="budget-chip" data-minutes="30">30</button>
-            </div>
-            <button type="button" id="plan-budget">Plan within my time</button>
-            <button type="button" id="show-reachable">Show what I can reach</button>
+        </section>
+
+        <details id="options-section">
+          <summary class="section-toggle">Options</summary>
+          <div class="options-content">
+            <label class="network-toggle"><input id="allow-streets" type="checkbox" checked> Allow streets / shortcuts</label>
+            <label class="network-toggle"><input id="follow-streets" type="checkbox" checked> Follow real streets (beta)</label>
+            <label class="network-toggle"><input id="show-network" type="checkbox"> Show road network</label>
+            <button type="button" id="show-reachable" class="option-action">Show what I can reach</button>
             <p id="reachable-legend"></p>
           </div>
-          <p class="map-hint">Tip: click two intersection dots to set your start and destination.</p>
-          <p id="status" role="status" aria-live="polite"></p>
-        </section>
-
-        <section class="card" id="budget-card" aria-labelledby="budget-title">
-          <h2 id="budget-title">Time budget result</h2>
-          <div id="budget-banner" class="budget-banner" role="status"></div>
-          <ul id="budget-suggestions" class="budget-suggestions"></ul>
-          <div id="vehicle-comparison" class="vehicle-comparison"></div>
-          <div id="budget-routes" class="budget-route-list"></div>
-          <div class="countdown-controls">
-            <button type="button" id="start-countdown">Start countdown</button>
-            <button type="button" id="stop-countdown">Stop</button>
-          </div>
-          <p id="countdown-display" hidden></p>
-        </section>
-
-        <section class="card" id="result-card" aria-labelledby="result-title">
-          <h2 id="result-title">Your route</h2>
-          <p class="result-summary" id="result-summary"></p>
-          <div class="route-tabs" id="route-tabs" role="tablist" aria-label="Route choices"></div>
-          <p class="route-comparison" id="street-summary"></p>
-          <p class="route-comparison" id="comparison-summary"></p>
-          <p class="route-comparison route-explanation" id="comparison-explanation"></p>
-          <div id="changed-banner" role="status"></div>
-          <ol id="steps" aria-label="Step-by-step directions"></ol>
-        </section>
-
-        <section class="card" id="nearby-card" aria-labelledby="nearby-title">
-          <h2 id="nearby-title">Nearby intersections</h2>
-          <div id="nearby-places"></div>
-        </section>
+        </details>
 
         <details class="card" id="incident-section">
-          <summary class="section-toggle"><h2>Report an incident</h2></summary>
+          <summary class="section-toggle">Report an incident</summary>
           <div class="form-grid">
             <div>
               <label class="field-label" for="road">Affected road</label>
@@ -502,12 +582,50 @@
             </div>
             <button type="button" id="report">Report</button>
           </div>
-          <h3 class="active-title">Active incidents</h3>
-          <div id="incidents" aria-live="polite">Loading incidents…</div>
+        </details>
+        <details class="card" id="active-incidents-section" hidden>
+          <summary class="section-toggle">Active incidents (<span id="active-count">0</span>)</summary>
+          <div id="incidents" aria-live="polite"></div>
         </details>
       </div>
     </aside>
-    <div id="map" aria-label="Map of Lahore intersections and routes"></div>
+    <div id="map-area">
+      <div id="map" aria-label="Map of Lahore intersections and routes"></div>
+      <section id="result-panel" aria-live="polite" aria-hidden="true">
+        <button type="button" id="panel-close" aria-label="Close result panel">×</button>
+        <div id="status" role="status" hidden></div>
+        <div id="budget-strip">
+          <span id="budget-banner"></span>
+          <ul id="budget-suggestions"></ul>
+        </div>
+        <div id="place-results">
+          <h2 id="place-results-title"></h2>
+          <div id="nearby-places"></div>
+        </div>
+        <div id="route-content">
+          <div class="result-numbers">
+            <div class="route-metric"><span class="route-metric-label">Arrive</span>
+              <strong id="arrival-time"></strong><span id="countdown-display"></span></div>
+            <div class="route-metric"><span class="route-metric-label">Time</span><strong id="result-time"></strong></div>
+            <div class="route-metric"><span class="route-metric-label">Distance</span><strong id="result-distance"></strong></div>
+            <span id="route-status-badge" class="route-status-badge">Route found</span>
+          </div>
+          <div class="route-meta">
+            <span id="route-vehicle"></span><span id="street-summary"></span>
+            <span id="changed-banner"></span><span id="detour-summary"></span>
+          </div>
+          <div class="route-tabs" id="route-tabs" role="tablist" aria-label="Route choices"></div>
+          <div class="panel-actions">
+            <button type="button" id="steps-toggle" aria-expanded="false">Steps</button>
+            <button type="button" id="vehicles-toggle" aria-expanded="false">Vehicles</button>
+            <button type="button" id="start-countdown">Start countdown</button>
+            <button type="button" id="stop-countdown" hidden>Stop</button>
+          </div>
+          <div id="steps-drawer" class="panel-drawer" hidden><ol id="steps" aria-label="Step-by-step directions"></ol></div>
+          <div id="vehicles-drawer" class="panel-drawer" hidden><div id="vehicle-comparison"></div></div>
+        </div>
+      </section>
+    </div>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -538,6 +656,8 @@
       countdownTimer: null,
       countdownStartedAt: null,
       countdownRouteMinutes: 0,
+      countdownBudgetMinutes: 0,
+      quickPlaceVersion: 0,
       lastNominatimAt: 0,
       pickers: {
         origin: { sequence: 0, localController: null, placeController: null, debounceTimer: null, rateTimer: null, places: [], items: [], activeIndex: -1, isOpen: false },
@@ -555,12 +675,43 @@
     const highlightLayer = L.layerGroup().addTo(map);
     const incidentLayer = L.layerGroup().addTo(map);
     const locationLayer = L.layerGroup().addTo(map);
+    const placeLayer = L.layerGroup().addTo(map);
     const nodeById = id => state.nodes.find(node => node.id === id);
     const roadById = id => state.roads.find(road => road.id === id);
 
     function showStatus(text, kind) {
       statusBox.textContent = text;
       statusBox.className = kind || '';
+      statusBox.hidden = !text;
+      if (text) openResultPanel();
+      else if (
+        !state.routes.length
+        && getComputedStyle(document.getElementById('route-content')).display === 'none'
+        && !document.getElementById('place-results').classList.contains('visible')
+      ) {
+        closeResultPanel();
+      }
+    }
+
+    function openResultPanel() {
+      const panel = document.getElementById('result-panel');
+      panel.classList.add('visible');
+      panel.setAttribute('aria-hidden', 'false');
+      updatePanelHeight();
+    }
+
+    function closeResultPanel() {
+      const panel = document.getElementById('result-panel');
+      panel.classList.remove('visible');
+      panel.setAttribute('aria-hidden', 'true');
+      updatePanelHeight();
+    }
+
+    function updatePanelHeight() {
+      const panel = document.getElementById('result-panel');
+      const height = panel.classList.contains('visible') ? panel.offsetHeight : 0;
+      document.getElementById('map-area').style.setProperty('--panel-height', `${height}px`);
+      document.body.style.setProperty('--panel-height', `${height}px`);
     }
 
     function showToast(text) {
@@ -732,6 +883,15 @@
       }
     }
 
+    async function runDirections(toastText) {
+      placeLayer.clearLayers();
+      if (document.getElementById('budget-minutes').value.trim()) {
+        return planTimeBudget(toastText, false);
+      }
+      clearBudgetPlan();
+      return getDirections(toastText);
+    }
+
     function searchPlaces(field, query, sequence) {
       const picker = state.pickers[field];
       if (query.length < 3) return;
@@ -891,7 +1051,7 @@
 
     function resetLocationButton(button) {
       button.disabled = false;
-      button.innerHTML = '<span aria-hidden="true">◎</span> Use my current location';
+      button.innerHTML = '<span aria-hidden="true">◎</span>';
     }
 
     function useCurrentLocation() {
@@ -901,7 +1061,7 @@
         return;
       }
       button.disabled = true;
-      button.textContent = 'Getting current location…';
+      button.textContent = '…';
       locationLayer.clearLayers();
       showStatus('', '');
       try {
@@ -979,7 +1139,7 @@
       setPickerNode('destination', node, '');
       state.clickCount = 2;
       showStatus('', '');
-      getDirections();
+      runDirections();
     }
 
     function drawIntersections() {
@@ -1027,11 +1187,10 @@
 
     function renderIncidents() {
       const list = document.getElementById('incidents');
+      const section = document.getElementById('active-incidents-section');
+      document.getElementById('active-count').textContent = String(state.incidents.length);
+      section.hidden = state.incidents.length === 0;
       list.replaceChildren();
-      if (!state.incidents.length) {
-        list.textContent = 'No active incidents.';
-        return;
-      }
       state.incidents.forEach(incident => {
         const row = document.createElement('div');
         row.className = 'incident-row';
@@ -1095,99 +1254,145 @@
       else if (points.length === 1) map.setView(points[0], 15);
     }
 
-    async function roadGeometry(road, fromId, toId) {
-      const start = nodeById(road.from), end = nodeById(road.to);
-      if (!start || !end) return [];
-      const fallback = [[start.lat, start.lng], [end.lat, end.lng]];
-      if (!state.geometryCache.has(road.id)) {
+    function distanceMeters(a, b) {
+      const radians = Math.PI / 180;
+      const lat1 = a[0] * radians, lat2 = b[0] * radians;
+      const deltaLat = (b[0] - a[0]) * radians;
+      const deltaLng = (b[1] - a[1]) * radians;
+      const value = Math.sin(deltaLat / 2) ** 2
+        + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
+      return 6371000 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+    }
+
+    function straightLineKm(points) {
+      let total = 0;
+      for (let index = 1; index < points.length; index += 1) {
+        total += distanceMeters(points[index - 1], points[index]) / 1000;
+      }
+      return total;
+    }
+
+    function eraseSmallLoops(points) {
+      // Remove non-local returns within 15 m, while preserving nearby samples on ordinary bends.
+      const kept = [];
+      let travelledMeters = 0;
+      points.forEach((point, index) => {
+        if (index > 0) travelledMeters += distanceMeters(points[index - 1], point);
+        let loopIndex = -1;
+        for (let prior = kept.length - 1; prior >= 0; prior -= 1) {
+          if (travelledMeters - kept[prior].travelledMeters < 30) continue;
+          if (distanceMeters(kept[prior].point, point) <= 15) {
+            loopIndex = prior;
+            break;
+          }
+        }
+        if (loopIndex >= 0) kept.splice(loopIndex + 1);
+        else kept.push({ point, travelledMeters });
+      });
+      return kept.map(item => item.point);
+    }
+
+    function routeWaypoints(route) {
+      return route.node_ids.map(nodeById).filter(Boolean).map(node => [node.lat, node.lng]);
+    }
+
+    async function requestOsrmChunk(waypoints, signal) {
+      const coordinates = waypoints.map(([lat, lng]) => `${lng},${lat}`).join(';');
+      const radiuses = waypoints.map(() => '50').join(';');
+      const url = `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson&continue_straight=true&radiuses=${radiuses}`;
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error('OSRM request failed');
+      const result = await response.json();
+      const geometry = result.routes?.[0]?.geometry?.coordinates;
+      if (result.code !== 'Ok' || !Array.isArray(geometry) || geometry.length < 2) {
+        throw new Error('OSRM returned no route geometry');
+      }
+      return geometry.map(([lng, lat]) => [lat, lng]);
+    }
+
+    async function routeGeometry(route) {
+      const fallback = routeWaypoints(route);
+      if (!document.getElementById('follow-streets').checked || fallback.length < 2) {
+        return fallback;
+      }
+      const vehicle = document.getElementById('vehicle').value;
+      const cacheKey = `${route.node_ids.join(',')}|${vehicle}`;
+      if (!state.geometryCache.has(cacheKey)) {
         const geometryPromise = (async () => {
-          // OSRM geometry is only for visual display; routing and costs still come from SafeRoute backend.
+          // OSRM geometry is visual display only; SafeRoute supplies the route and all costs.
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 3000);
+          const timeout = setTimeout(() => controller.abort(), 4000);
           try {
-            const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`;
-            const response = await fetch(url, { signal: controller.signal });
-            if (!response.ok) return fallback;
-            const result = await response.json();
-            const coordinates = result.routes?.[0]?.geometry?.coordinates;
-            if (result.code !== 'Ok' || !Array.isArray(coordinates) || coordinates.length < 2) {
+            const chunks = [];
+            for (let start = 0; start < fallback.length - 1; start += 24) {
+              chunks.push(fallback.slice(start, start + 25));
+            }
+            const joined = [];
+            for (const chunk of chunks) {
+              const geometry = await requestOsrmChunk(chunk, controller.signal);
+              joined.push(...(joined.length ? geometry.slice(1) : geometry));
+            }
+            const cleaned = eraseSmallLoops(joined);
+            if (
+              cleaned.length < 2
+              || straightLineKm(cleaned) > 1.6 * straightLineKm(fallback)
+            ) {
               return fallback;
             }
-            return coordinates.map(([lng, lat]) => [lat, lng]);
+            return cleaned;
           } catch {
             return fallback;
           } finally {
             clearTimeout(timeout);
           }
         })();
-        state.geometryCache.set(road.id, geometryPromise);
+        state.geometryCache.set(cacheKey, geometryPromise);
       }
-      const geometry = await state.geometryCache.get(road.id);
-      return fromId === road.from && toId === road.to ? geometry : [...geometry].reverse();
+      return state.geometryCache.get(cacheKey);
     }
 
-    async function routeSegmentGeometry(route) {
-      return Promise.all(route.road_ids.map((roadId, index) => {
-        const road = roadById(roadId);
-        const fromId = route.node_ids[index], toId = route.node_ids[index + 1];
-        if (!road) {
-          const from = nodeById(fromId), to = nodeById(toId);
-          return from && to ? [[from.lat, from.lng], [to.lat, to.lng]] : [];
-        }
-        return roadGeometry(road, fromId, toId);
-      }));
-    }
-
-    function fitRouteGeometry(route, segments) {
-      const points = segments.flat();
-      if (points.length > 1) map.fitBounds(L.latLngBounds(points).pad(.18), { maxZoom: 15 });
+    function fitRouteGeometry(route, points) {
+      if (points.length > 1) {
+        const panel = document.getElementById('result-panel');
+        const bottomPadding = panel.classList.contains('visible')
+          ? Math.min(panel.offsetHeight + 36, map.getSize().y * 0.65)
+          : 16;
+        map.fitBounds(L.latLngBounds(points), {
+          paddingTopLeft: [18, 18],
+          paddingBottomRight: [18, bottomPadding],
+          maxZoom: 15
+        });
+      }
       else fitRoute(route);
     }
 
     async function drawRoutes() {
       const version = ++state.drawVersion;
-      const geometries = await Promise.all(state.routes.map(routeSegmentGeometry));
+      const geometries = await Promise.all(state.routes.map(routeGeometry));
       if (version !== state.drawVersion) return;
       clearRoutes();
       state.routes.forEach((route, index) => {
-        const segments = geometries[index]
-          .map((points, segmentIndex) => ({
-            points,
-            road: roadById(route.road_ids[segmentIndex])
-          }))
-          .filter(segment => segment.points.length);
-        if (!segments.length) {
-          const points = routePoints(route);
-          if (points.length) segments.push({ points, road: null });
-        }
-        if (!segments.length) return;
+        const points = geometries[index];
+        if (!points.length) return;
         if (index === state.selectedRoute) {
-          segments.forEach(segment => {
-            const street = segment.road && segment.road.road_class === 'street';
-            const style = street ? { dashArray: '2 6', lineCap: 'round' } : {};
-            L.polyline(segment.points, { color: '#fff', weight: 10, opacity: .95, ...style }).addTo(routeLayer);
-            L.polyline(segment.points, {
-              color: state.routeIsOverBudget ? '#d93025' : street ? '#4b7fbd' : '#1a73e8',
-              weight: 6,
-              opacity: .98,
-              ...style
-            }).addTo(routeLayer);
-          });
+          L.polyline(points, { color: '#fff', weight: 10, opacity: .95 }).addTo(routeLayer);
+          L.polyline(points, {
+            color: state.routeIsOverBudget ? '#d93025' : '#1a73e8',
+            weight: 6,
+            opacity: .98
+          }).addTo(routeLayer);
           const start = nodeById(route.node_ids[0]);
           const end = nodeById(route.node_ids[route.node_ids.length - 1]);
           if (start) L.marker([start.lat, start.lng], { icon: letterMarker('A', '#188038'), keyboard: false }).addTo(routeLayer);
           if (end) L.marker([end.lat, end.lng], { icon: letterMarker('B', '#d93025'), keyboard: false }).addTo(routeLayer);
         } else {
-          segments.forEach(segment => {
-            const street = segment.road && segment.road.road_class === 'street';
-            L.polyline(segment.points, {
-              color: street ? '#91a5bd' : '#687385',
-              weight: 4,
-              opacity: .8,
-              dashArray: street ? '2 6' : '8 8',
-              lineCap: 'round'
-            }).addTo(routeLayer);
-          });
+          L.polyline(points, {
+            color: '#687385',
+            weight: 4,
+            opacity: .8,
+            dashArray: '8 8',
+            lineCap: 'round'
+          }).addTo(routeLayer);
         }
       });
       const selected = state.routes[state.selectedRoute];
@@ -1222,6 +1427,7 @@
     function renderTabs() {
       const tabs = document.getElementById('route-tabs');
       tabs.replaceChildren();
+      tabs.classList.toggle('visible', state.routes.length > 1);
       state.routes.forEach((route, index) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1230,12 +1436,18 @@
         button.setAttribute('aria-selected', String(index === state.selectedRoute));
         button.setAttribute('aria-pressed', String(index === state.selectedRoute));
         const title = document.createElement('strong');
-        title.textContent = index === 0 ? 'Fastest' : `Alternative ${index}`;
+        title.textContent = state.budgetResult
+          ? `Best fit ${index + 1}`
+          : index === 0 ? 'Fastest' : `Alt ${index}`;
         const summary = document.createElement('small');
-        summary.textContent = `${formatTime(route.estimated_minutes)} · ${formatDistance(route.total_distance_km)}`;
+        summary.textContent = state.budgetResult
+          ? `${formatTime(route.estimated_minutes)} · ${route.reliability_score}/100`
+          : `${formatTime(route.estimated_minutes)} · ${formatDistance(route.total_distance_km)}`;
+        if (route.reliability_reason) button.title = route.reliability_reason;
         button.append(title, summary);
         button.addEventListener('click', () => {
           state.selectedRoute = index;
+          state.countdownRouteMinutes = Number(route.estimated_minutes);
           renderResult();
         });
         tabs.append(button);
@@ -1325,12 +1537,27 @@
 
     async function focusSegment(index) {
       const route = state.routes[state.selectedRoute];
-      const road = roadById(route.road_ids[index]);
-      const fromId = route.node_ids[index], toId = route.node_ids[index + 1];
-      const from = nodeById(fromId), to = nodeById(toId);
+      if (!route) return;
+      const from = nodeById(route.node_ids[index]);
+      const to = nodeById(route.node_ids[index + 1]);
       if (!from || !to) return;
-      const points = road
-        ? await roadGeometry(road, fromId, toId)
+      const geometry = await routeGeometry(route);
+      const findNearestIndex = (target, startIndex) => {
+        let nearestIndex = startIndex;
+        let nearestDistance = Infinity;
+        for (let pointIndex = startIndex; pointIndex < geometry.length; pointIndex += 1) {
+          const distance = distanceMeters(geometry[pointIndex], target);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = pointIndex;
+          }
+        }
+        return nearestIndex;
+      };
+      const fromIndex = findNearestIndex([from.lat, from.lng], 0);
+      const toIndex = findNearestIndex([to.lat, to.lng], fromIndex);
+      const points = toIndex > fromIndex
+        ? geometry.slice(fromIndex, toIndex + 1)
         : [[from.lat, from.lng], [to.lat, to.lng]];
       if (state.routes[state.selectedRoute] !== route || !points.length) return;
       highlightLayer.clearLayers();
@@ -1342,41 +1569,68 @@
     function renderResult() {
       const route = state.routes[state.selectedRoute];
       if (!route) return;
-      document.getElementById('result-card').style.display = 'block';
-      document.getElementById('result-summary').replaceChildren();
-      const time = document.createElement('span');
-      time.textContent = `${formatTime(route.estimated_minutes)} (${formatDistance(route.total_distance_km)})`;
-      const estimated = document.createElement('span');
-      estimated.className = 'estimated';
-      estimated.textContent = 'estimated';
-      document.getElementById('result-summary').append(time, estimated);
+      openResultPanel();
+      if (window.innerWidth <= 800) {
+        document.getElementById('sidebar').classList.remove('expanded');
+        document.getElementById('sidebar-toggle').setAttribute('aria-expanded', 'false');
+      }
+      document.getElementById('route-content').style.display = 'block';
+      const arrival = new Date(Date.now() + Number(route.estimated_minutes) * 60000);
+      document.getElementById('arrival-time').textContent = arrival.toLocaleTimeString([], {
+        hour: 'numeric', minute: '2-digit'
+      });
+      document.getElementById('result-time').textContent = formatTime(route.estimated_minutes);
+      document.getElementById('result-distance').textContent = formatDistance(route.total_distance_km);
+      document.getElementById('route-status-badge').textContent = state.budgetResult
+        ? state.budgetResult.status.replace('_', ' ').toUpperCase()
+        : 'Route ready';
+      const vehicleNames = {
+        ambulance: 'Ambulance',
+        fire_truck: 'Fire truck',
+        car: 'Car',
+        motorcycle: 'Motorcycle'
+      };
+      document.getElementById('route-vehicle').textContent =
+        vehicleNames[document.getElementById('vehicle').value] || '';
+      const detour = document.getElementById('detour-summary');
+      detour.textContent = `Detour factor ${Number(route.detour_factor).toFixed(1)}x`;
+      detour.className = `detour-summary${route.detour_factor > 1.6 ? ' high' : ''}`;
       document.getElementById('street-summary').textContent = route.uses_streets
+        && route.street_distance_km > 0
         ? `Uses streets for ${formatDistance(route.street_distance_km)}`
-        : `No streets used · ${formatDistance(route.main_road_distance_km)} on main roads`;
-      const comparison = state.comparison;
-      document.getElementById('comparison-summary').textContent = comparison
-        ? `Main roads only: ${comparison.main_roads_only_minutes === null ? 'unavailable' : formatTime(comparison.main_roads_only_minutes)}, with streets: ${formatTime(comparison.with_streets_minutes)} (saves ${formatTime(comparison.time_saved_seconds / 60)})`
         : '';
-      document.getElementById('comparison-explanation').textContent = comparison ? comparison.explanation : '';
       renderTabs();
       const banner = document.getElementById('changed-banner');
       const reason = changedReason(route);
       banner.textContent = reason;
-      banner.style.display = reason ? 'block' : 'none';
+      banner.style.display = reason ? 'inline' : 'none';
       renderSteps(route);
+      document.getElementById('vehicles-toggle').hidden = !state.routes.length;
+      document.getElementById('start-countdown').hidden = false;
+      if (!state.countdownTimer) {
+        document.getElementById('arrival-time').hidden = false;
+        document.getElementById('arrival-time').classList.remove('countdown-active');
+        document.getElementById('countdown-display').classList.remove('visible');
+        document.getElementById('stop-countdown').hidden = true;
+      }
       drawRoutes();
+      updatePanelHeight();
     }
 
     async function getDirections(toastText) {
       const requestVersion = ++state.routeRequestVersion;
       if (!originSelect.value || !destinationSelect.value) {
-        showStatus('Choose a starting point and destination to get directions.', 'info');
+        showStatus('Choose a starting point and destination to get directions.', 'error');
         findButton.disabled = false;
         findButton.textContent = 'Get directions';
         return false;
       }
       findButton.disabled = true;
       findButton.textContent = 'Finding route…';
+      stopCountdown();
+      openResultPanel();
+      placeLayer.clearLayers();
+      document.getElementById('place-results').classList.remove('visible');
       state.routeIsOverBudget = false;
       clearReachableOverlay();
       state.drawVersion += 1;
@@ -1397,7 +1651,9 @@
         if (requestVersion !== state.routeRequestVersion) return false;
         state.routes = [data.best_route, ...data.alternatives];
         state.comparison = data.comparison;
+        state.budgetResult = null;
         state.selectedRoute = 0;
+        state.countdownRouteMinutes = Number(state.routes[0].estimated_minutes);
         renderResult();
         loadNearbyPlaces();
         if (toastText) showToast(toastText);
@@ -1406,8 +1662,10 @@
         if (requestVersion !== state.routeRequestVersion) return false;
         state.routes = [];
         state.comparison = null;
+        stopCountdown();
+        document.getElementById('route-content').style.display = 'none';
+        document.getElementById('place-results').classList.remove('visible');
         clearRoutes();
-        document.getElementById('result-card').style.display = 'none';
         showStatus(error.message, 'error');
         return false;
       } finally {
@@ -1425,105 +1683,108 @@
     function clearBudgetPlan() {
       state.lastBudgetRequest = null;
       state.budgetResult = null;
-      document.getElementById('budget-card').style.display = 'none';
+      const strip = document.getElementById('budget-strip');
+      strip.className = '';
+      document.getElementById('budget-suggestions').replaceChildren();
       stopCountdown();
     }
 
-    function selectBudgetRoute(route, index, overBudget) {
-      state.selectedBudgetRouteIndex = index;
-      state.routes = [route];
-      state.selectedRoute = 0;
-      state.comparison = null;
-      state.routeIsOverBudget = overBudget;
-      state.countdownRouteMinutes = Number(route.estimated_minutes);
-      renderResult();
-      document.querySelectorAll('.budget-route').forEach((button, buttonIndex) => {
-        button.classList.toggle('selected', buttonIndex === index);
+    function renderVehicleOptions(options) {
+      const comparison = document.getElementById('vehicle-comparison');
+      comparison.replaceChildren();
+      const names = {
+        ambulance: 'Ambulance',
+        fire_truck: 'Fire truck',
+        car: 'Car',
+        motorcycle: 'Motorcycle'
+      };
+      options.forEach(option => {
+        const badge = document.createElement('span');
+        const hasBudget = typeof option.feasible === 'boolean';
+        badge.className = `vehicle-time${hasBudget ? option.feasible ? ' fits' : ' misses' : ''}`;
+        const check = hasBudget ? option.feasible ? ' ✓' : ' ✕' : '';
+        const time = option.fastest_minutes === null
+          ? 'No route'
+          : `${formatBudgetMinutes(option.fastest_minutes)} min`;
+        badge.textContent = `${names[option.vehicle]} ${time}${check}`;
+        comparison.append(badge);
       });
     }
 
+    async function toggleVehicleComparison() {
+      const drawer = document.getElementById('vehicles-drawer');
+      const toggle = document.getElementById('vehicles-toggle');
+      const opening = drawer.hidden;
+      drawer.hidden = !opening;
+      toggle.setAttribute('aria-expanded', String(opening));
+      if (!opening || state.budgetResult) return;
+
+      const options = document.getElementById('vehicle-comparison');
+      options.textContent = 'Comparing vehicles…';
+      const profiles = ['ambulance', 'fire_truck', 'car', 'motorcycle'];
+      try {
+        const results = await Promise.all(profiles.map(async vehicle => {
+          const response = await requestJson('/route', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              origin: originSelect.value,
+              destination: destinationSelect.value,
+              alternatives: 0,
+              vehicle,
+              allow_streets: document.getElementById('allow-streets').checked
+            })
+          });
+          return {
+            vehicle,
+            fastest_minutes: response.best_route.estimated_minutes
+          };
+        }));
+        renderVehicleOptions(results);
+      } catch (error) {
+        options.textContent = '';
+        showStatus(error.message, 'error');
+      }
+      updatePanelHeight();
+    }
+
     function renderBudgetResults(result) {
-      const card = document.getElementById('budget-card');
       const banner = document.getElementById('budget-banner');
       const suggestions = document.getElementById('budget-suggestions');
-      const comparison = document.getElementById('vehicle-comparison');
-      const routes = document.getElementById('budget-routes');
-      card.style.display = 'block';
-      banner.className = `budget-banner ${result.status}`;
-      if (result.status === 'too_late') {
-        banner.textContent = `Not possible, you would be ${formatBudgetMinutes(result.late_by_minutes)} min late (fastest: ${formatBudgetMinutes(result.fastest_minutes)} min)`;
-      } else if (result.status === 'tight') {
-        banner.textContent = `Tight, only ${formatBudgetMinutes(result.slack_minutes)} min to spare`;
-      } else {
-        banner.textContent = `You can make it, ${formatBudgetMinutes(result.slack_minutes)} min to spare`;
-      }
+      const strip = document.getElementById('budget-strip');
+      strip.className = result.status;
+      banner.textContent = result.message;
 
       suggestions.replaceChildren();
-      result.suggestions.forEach(text => {
+      const suggestionTexts = [...result.suggestions];
+      if (!result.routes_within_budget.length) {
+        suggestionTexts.unshift('No route fits this budget; the fastest route is shown in red.');
+      }
+      suggestionTexts.forEach(text => {
         const item = document.createElement('li');
         item.textContent = text;
         suggestions.append(item);
       });
-      suggestions.style.display = result.suggestions.length ? 'block' : 'none';
-
-      comparison.replaceChildren();
-      result.vehicle_options.forEach(option => {
-        const badge = document.createElement('span');
-        badge.className = `vehicle-time ${option.feasible ? 'fits' : 'misses'}`;
-        const names = {
-          ambulance: 'Ambulance',
-          fire_truck: 'Fire truck',
-          car: 'Car',
-          motorcycle: 'Motorcycle'
-        };
-        const check = option.feasible ? '✓' : '✕';
-        const time = option.fastest_minutes === null
-          ? 'No route'
-          : `${formatBudgetMinutes(option.fastest_minutes)} min`;
-        badge.textContent = `${names[option.vehicle]} ${time} ${check}`;
-        comparison.append(badge);
-      });
-
-      routes.replaceChildren();
-      result.routes_within_budget.forEach((route, index) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'budget-route';
-        const heading = document.createElement('span');
-        heading.className = 'budget-route-heading';
-        const time = document.createElement('strong');
-        time.textContent = `${formatBudgetMinutes(route.estimated_minutes)} min · ${formatDistance(route.total_distance_km)}`;
-        const slack = document.createElement('span');
-        slack.textContent = `${formatBudgetMinutes(route.slack_minutes)} min spare`;
-        heading.append(time, slack);
-        const reason = document.createElement('span');
-        reason.className = 'budget-route-reason';
-        reason.textContent = `Reliability ${route.reliability_score}/100 · ${route.reliability_reason}`;
-        const track = document.createElement('span');
-        track.className = 'reliability-track';
-        const fill = document.createElement('span');
-        fill.className = 'reliability-fill';
-        fill.style.width = `${route.reliability_score}%`;
-        track.append(fill);
-        button.append(heading, reason, track);
-        button.addEventListener('click', () => selectBudgetRoute(route, index, false));
-        routes.append(button);
-      });
-
+      suggestions.hidden = suggestionTexts.length === 0;
+      renderVehicleOptions(result.vehicle_options);
       if (!result.routes_within_budget.length) {
-        const empty = document.createElement('p');
-        empty.className = 'budget-empty';
-        empty.textContent = 'No route fits this time budget. Showing the fastest route in red.';
-        routes.append(empty);
-        selectBudgetRoute(result.fastest_route, -1, true);
+        state.routes = [result.fastest_route];
+        state.routeIsOverBudget = true;
       } else {
-        selectBudgetRoute(result.routes_within_budget[0], 0, false);
+        state.routes = result.routes_within_budget;
+        state.routeIsOverBudget = false;
       }
+      state.selectedRoute = 0;
+      state.countdownRouteMinutes = Number(state.routes[0].estimated_minutes);
+      document.getElementById('vehicles-drawer').hidden = true;
+      document.getElementById('vehicles-toggle').setAttribute('aria-expanded', 'false');
+      document.getElementById('vehicle-comparison').hidden = false;
+      renderResult();
       stopCountdown();
     }
 
     async function planTimeBudget(toastText, rerun) {
-      const button = document.getElementById('plan-budget');
+      const button = findButton;
       const origin = rerun && state.lastBudgetRequest
         ? state.lastBudgetRequest.origin : originSelect.value;
       const destination = rerun && state.lastBudgetRequest
@@ -1532,7 +1793,7 @@
         ? state.lastBudgetRequest.minutes_available
         : Number(document.getElementById('budget-minutes').value);
       if (!origin || !destination) {
-        showStatus('Choose a starting point and destination before planning your time budget.', 'info');
+        showStatus('Choose a starting point and destination before planning your time budget.', 'error');
         return false;
       }
       if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 240) {
@@ -1559,6 +1820,8 @@
       state.lastBudgetRequest = { ...payload };
       button.disabled = true;
       button.textContent = 'Checking time…';
+      stopCountdown();
+      openResultPanel();
       showStatus('', '');
       state.routeIsOverBudget = false;
       clearReachableOverlay();
@@ -1577,13 +1840,14 @@
         state.routes = [];
         state.comparison = null;
         clearRoutes();
-        document.getElementById('budget-card').style.display = 'none';
-        document.getElementById('result-card').style.display = 'none';
+        stopCountdown();
+        document.getElementById('route-content').style.display = 'none';
+        document.getElementById('budget-strip').className = '';
         showStatus(error.message, 'error');
         return false;
       } finally {
         button.disabled = false;
-        button.textContent = 'Plan within my time';
+        button.textContent = 'Get directions';
       }
     }
 
@@ -1592,16 +1856,20 @@
       state.countdownTimer = null;
       state.countdownStartedAt = null;
       const display = document.getElementById('countdown-display');
-      display.hidden = true;
+      display.classList.remove('visible');
       display.className = '';
       display.textContent = '';
+      document.getElementById('arrival-time').hidden = false;
+      document.getElementById('start-countdown').hidden = false;
       document.getElementById('start-countdown').disabled = false;
+      document.getElementById('stop-countdown').hidden = true;
+      updatePanelHeight();
     }
 
     function updateCountdown() {
-      if (state.countdownStartedAt === null || !state.budgetResult) return;
+      if (state.countdownStartedAt === null) return;
       const elapsedSeconds = (Date.now() - state.countdownStartedAt) / 1000;
-      const budgetSeconds = state.budgetResult.minutes_available * 60;
+      const budgetSeconds = state.countdownBudgetMinutes * 60;
       const remainingSeconds = Math.max(0, budgetSeconds - elapsedSeconds);
       const routeSeconds = state.countdownRouteMinutes * 60;
       const progress = routeSeconds > 0 ? Math.min(1, elapsedSeconds / routeSeconds) : 1;
@@ -1610,18 +1878,29 @@
       const minutes = Math.floor(remainingSeconds / 60);
       const seconds = Math.floor(remainingSeconds % 60);
       const display = document.getElementById('countdown-display');
-      display.hidden = false;
+      display.classList.add('visible');
       display.className = slack < 0 ? 'red'
-        : slack < 1 || slack < state.budgetResult.minutes_available * 0.2 ? 'amber' : '';
-      display.textContent = `${minutes}:${String(seconds).padStart(2, '0')} remaining · estimated route remaining ${formatBudgetMinutes(routeRemaining)} min`;
+        : slack < 1 || slack < state.countdownBudgetMinutes * 0.2 ? 'amber' : '';
+      display.classList.add('visible');
+      display.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
     }
 
     function startCountdown() {
-      if (!state.budgetResult || state.countdownTimer) return;
+      const route = state.routes[state.selectedRoute];
+      if (!route || state.countdownTimer) return;
+      state.countdownRouteMinutes = Number(route.estimated_minutes);
+      state.countdownBudgetMinutes = state.budgetResult
+        ? Number(state.budgetResult.minutes_available)
+        : state.countdownRouteMinutes;
       state.countdownStartedAt = Date.now();
       document.getElementById('start-countdown').disabled = true;
+      document.getElementById('start-countdown').hidden = true;
+      document.getElementById('stop-countdown').hidden = false;
+      document.getElementById('arrival-time').classList.add('countdown-active');
+      document.getElementById('arrival-time').hidden = true;
       updateCountdown();
       state.countdownTimer = setInterval(updateCountdown, 1000);
+      updatePanelHeight();
     }
 
     async function showReachableArea() {
@@ -1686,19 +1965,20 @@
 
     async function rerunAfterIncident(toastText) {
       if (state.lastBudgetRequest) return planTimeBudget(toastText, true);
-      return getDirections(toastText);
+      return runDirections(toastText);
     }
 
     async function loadNearbyPlaces() {
-      const card = document.getElementById('nearby-card');
       const list = document.getElementById('nearby-places');
       const version = ++state.nearbyVersion;
       if (!originSelect.value) {
-        card.style.display = 'none';
+        document.getElementById('place-results').classList.remove('visible');
         return;
       }
-      card.style.display = 'block';
       list.textContent = 'Loading nearby intersections…';
+      document.getElementById('place-results-title').textContent = 'Nearby intersections';
+      document.getElementById('place-results').classList.add('visible');
+      openResultPanel();
       const params = new URLSearchParams({
         origin: originSelect.value,
         vehicle: document.getElementById('vehicle').value,
@@ -1708,39 +1988,139 @@
       try {
         const places = await requestJson(`/places/nearest?${params.toString()}`);
         if (version !== state.nearbyVersion) return;
-        list.replaceChildren();
-        if (!places.length) {
-          list.textContent = 'No reachable intersections found.';
-          return;
-        }
-        places.forEach(place => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'nearby-place';
-          const name = document.createElement('span');
-          name.className = 'nearby-place-name';
-          name.textContent = place.name;
-          const estimate = document.createElement('span');
-          estimate.className = 'nearby-place-meta';
-          estimate.textContent = `${formatTime(place.estimated_minutes)} · ${formatDistance(place.distance_km)}`;
-          button.append(name, estimate);
-          button.addEventListener('click', () => {
-            const node = nodeById(place.node_id);
-            if (!node) return;
-            setPickerNode('destination', node, '');
-            getDirections();
-          });
-          list.append(button);
-        });
+        renderPlaceCards(places.slice(0, 3), 'Nearby intersections');
       } catch {
-        if (version === state.nearbyVersion) list.textContent = 'Nearby intersections are unavailable right now.';
+        if (version === state.nearbyVersion) {
+          document.getElementById('place-results').classList.remove('visible');
+          showStatus('Nearby intersections are unavailable right now.', 'error');
+        }
+      }
+    }
+
+    function renderPlaceCards(places, title) {
+      const section = document.getElementById('place-results');
+      const list = document.getElementById('nearby-places');
+      document.getElementById('place-results-title').textContent = title;
+      showStatus('', '');
+      list.replaceChildren();
+      places.forEach(place => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nearby-place';
+        const name = document.createElement('span');
+        name.className = 'nearby-place-name';
+        name.textContent = place.name;
+        const estimate = document.createElement('span');
+        estimate.className = 'nearby-place-meta';
+        estimate.textContent = `${formatTime(place.estimated_minutes)} · ${formatDistance(place.distance_km)}`;
+        button.append(name, estimate);
+        button.addEventListener('click', () => {
+          const node = nodeById(place.node_id);
+          if (!node) return;
+          placeLayer.clearLayers();
+          setPickerNode('destination', node, '');
+          runDirections();
+        });
+        list.append(button);
+      });
+      section.classList.toggle('visible', places.length > 0);
+      updatePanelHeight();
+    }
+
+    async function searchEmergencyPlaces(category) {
+      if (!originSelect.value) {
+        showStatus('Choose a starting point to find nearby places.', 'error');
+        return;
+      }
+      const version = ++state.quickPlaceVersion;
+      const section = document.getElementById('place-results');
+      const list = document.getElementById('nearby-places');
+      const title = document.getElementById('place-results-title');
+      state.routes = [];
+      state.budgetResult = null;
+      showStatus('', '');
+      clearRoutes();
+      clearBudgetPlan();
+      document.getElementById('route-content').style.display = 'none';
+      document.getElementById('budget-strip').className = '';
+      section.classList.add('visible');
+      title.textContent = `Searching nearby ${category}s…`;
+      list.replaceChildren();
+      openResultPanel();
+
+      try {
+        const wait = Math.max(0, 1000 - (Date.now() - state.lastNominatimAt));
+        if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+        if (version !== state.quickPlaceVersion) return;
+        const params = new URLSearchParams({
+          format: 'json',
+          limit: '5',
+          countrycodes: 'pk',
+          viewbox: '74.20,31.65,74.50,31.35',
+          bounded: '1',
+          q: `${category} Lahore`
+        });
+        state.lastNominatimAt = Date.now();
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+          { referrerPolicy: 'no-referrer' }
+        );
+        if (!response.ok) throw new Error('Places search unavailable');
+        const found = await response.json();
+        const snapped = await Promise.all(found.map(async place => {
+          try {
+            const nearest = await nearestNode(Number(place.lat), Number(place.lon));
+            if (!nearest.within_network) return null;
+            return { place, nearest };
+          } catch {
+            return null;
+          }
+        }));
+        const travelParams = new URLSearchParams({
+          origin: originSelect.value,
+          vehicle: document.getElementById('vehicle').value,
+          allow_streets: String(document.getElementById('allow-streets').checked),
+          limit: '10'
+        });
+        const reachable = await requestJson(`/places/nearest?${travelParams.toString()}`);
+        if (version !== state.quickPlaceVersion) return;
+        const times = new Map(reachable.map(item => [item.node_id, item]));
+        const results = snapped.filter(Boolean).map(({ place, nearest }) => {
+          const travel = times.get(nearest.id);
+          if (!travel) return null;
+          return {
+            name: place.display_name.split(',').slice(0, 2).join(','),
+            node_id: nearest.id,
+            lat: Number(place.lat),
+            lng: Number(place.lon),
+            estimated_minutes: travel.estimated_minutes,
+            distance_km: travel.distance_km + nearest.distance_km,
+            full_name: place.display_name
+          };
+        }).filter(Boolean)
+          .sort((a, b) => a.estimated_minutes - b.estimated_minutes || a.distance_km - b.distance_km)
+          .slice(0, 3);
+
+        placeLayer.clearLayers();
+        results.forEach(place => {
+          L.circleMarker([place.lat, place.lng], {
+            radius: 8, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1
+          }).bindPopup(place.full_name).addTo(placeLayer);
+        });
+        renderPlaceCards(results, `Nearby ${category}s`);
+        if (!results.length) showStatus(`No nearby ${category}s were found in the sample network.`, 'info');
+      } catch {
+        if (version === state.quickPlaceVersion) {
+          section.classList.remove('visible');
+          showStatus('Nearby place search is unavailable right now. Try again or search for a place by name.', 'error');
+        }
       }
     }
 
     function updateTravelOptions() {
       if (originSelect.value && destinationSelect.value) {
         if (state.lastBudgetRequest) planTimeBudget(null, true);
-        else getDirections();
+        else runDirections();
       }
       else if (originSelect.value) loadNearbyPlaces();
     }
@@ -1814,14 +2194,26 @@
       setTimeout(() => map.invalidateSize(), 100);
     }
 
-    findButton.addEventListener('click', () => {
-      clearBudgetPlan();
-      getDirections();
-    });
-    document.getElementById('plan-budget').addEventListener('click', () => planTimeBudget(false));
+    findButton.addEventListener('click', () => runDirections());
     document.getElementById('show-reachable').addEventListener('click', showReachableArea);
     document.getElementById('start-countdown').addEventListener('click', startCountdown);
     document.getElementById('stop-countdown').addEventListener('click', stopCountdown);
+    document.getElementById('steps-toggle').addEventListener('click', event => {
+      const drawer = document.getElementById('steps-drawer');
+      drawer.hidden = !drawer.hidden;
+      event.currentTarget.setAttribute('aria-expanded', String(!drawer.hidden));
+      updatePanelHeight();
+    });
+    document.getElementById('vehicles-toggle').addEventListener('click', toggleVehicleComparison);
+    document.getElementById('panel-close').addEventListener('click', closeResultPanel);
+    document.getElementById('sidebar-toggle').addEventListener('click', event => {
+      const sidebar = document.getElementById('sidebar');
+      const expanded = sidebar.classList.toggle('expanded');
+      event.currentTarget.setAttribute('aria-expanded', String(expanded));
+    });
+    document.querySelectorAll('.emergency-tool').forEach(button => {
+      button.addEventListener('click', () => searchEmergencyPlaces(button.dataset.place));
+    });
     document.querySelectorAll('.budget-chip').forEach(button => {
       button.addEventListener('click', () => {
         document.getElementById('budget-minutes').value = button.dataset.minutes;
@@ -1859,7 +2251,12 @@
       if (state.mapPickTarget) useMapPoint(event.latlng.lat, event.latlng.lng);
     });
     document.getElementById('show-network').addEventListener('change', drawRoadNetwork);
+    document.getElementById('follow-streets').addEventListener('change', drawRoutes);
     document.getElementById('report').addEventListener('click', reportIncident);
+    window.addEventListener('resize', updatePanelHeight);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(updatePanelHeight).observe(document.getElementById('result-panel'));
+    }
 
     loadMapData().catch(error => showStatus(error.message, 'error'));
   </script>

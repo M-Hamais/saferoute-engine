@@ -112,6 +112,12 @@ Road lengths are calculated at load time from node coordinates using the haversi
 
 Active, unexpired accidents and obstructions multiply travel time; a closure blocks its road. When several incidents affect one road, the highest applicable penalty is used. Motorcycle routes ignore obstruction penalties but still obey closures.
 
+Each route includes `straight_line_km` (haversine distance between its endpoints) and `detour_factor` (route distance divided by that straight-line distance). The map warns when the factor is above 1.6. These are geometry diagnostics only and do not influence route selection or costs.
+
+The map's **Follow real streets (beta)** option requests a single OSRM geometry for each displayed route, erases small loops, and falls back to straight lines on failure, timeout, or an excessive detour. This is visual-only: SafeRoute continues to determine route choices and costs.
+
+Run `python scripts/check_graph.py` to print unusually long links, low-degree intersections, and detour factors for ten reproducible sample pairs. The report is diagnostic only; it does not modify `data/roads.json`.
+
 ## Road classes and street travelability
 
 Each sample road has a `road_class` (`highway`, `main`, or `street`), a `width_class` (`narrow`, `medium`, or `wide`), and optionally a speed limit. If a speed limit is not set, the configured class speed is used.

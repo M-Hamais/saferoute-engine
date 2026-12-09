@@ -232,6 +232,13 @@ def test_route_options_comparison_and_legacy_request_defaults(client):
     body = response.json()
     assert body["best_route"]["total_time_seconds"] == body["best_route"]["total_cost"]
     assert body["best_route"]["estimated_minutes"] >= 0
+    assert body["best_route"]["straight_line_km"] > 0
+    assert body["best_route"]["detour_factor"] >= 1.0
+    assert body["alternatives"]
+    assert all(
+        route["straight_line_km"] > 0 and route["detour_factor"] >= 1.0
+        for route in body["alternatives"]
+    )
     assert body["comparison"]["time_saved_seconds"] >= 0
     assert "explanation" in body["comparison"]
 

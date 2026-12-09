@@ -98,6 +98,8 @@ class RouteOut(BaseModel):
     road_ids: list[str]
     segments: list[RouteSegmentOut]
     total_distance_km: float
+    straight_line_km: float
+    detour_factor: float
     total_cost: float
     total_time_seconds: float
     estimated_minutes: float
