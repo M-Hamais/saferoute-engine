@@ -6,6 +6,7 @@ from app.config import (
     DEFAULT_SPEEDS_KMH,
     INCIDENT_PENALTIES,
     JUNCTION_DELAY_SECONDS,
+    RELIABILITY_WEIGHTS,
     VEHICLE_PROFILES,
     WIDTH_ORDER,
 )
@@ -193,6 +194,23 @@ def calculate_routes(
     allow_streets: bool = True,
 ) -> dict | None:
     incidents = active_incidents(db)
+    return calculate_routes_with_incidents(
+        graph, origin, destination, alternatives_count, incidents,
+        vehicle, allow_streets,
+    )
+
+
+def calculate_routes_with_incidents(
+    graph: RoadGraph,
+    origin: str,
+    destination: str,
+    alternatives_count: int,
+    incidents: list[Incident],
+    vehicle: str = "ambulance",
+    allow_streets: bool = True,
+    include_comparison: bool = True,
+) -> dict | None:
+    """Calculate route choices using one consistent snapshot of active incidents."""
     result, costs, blocked = _find_path(
         graph, origin, destination, incidents, vehicle, allow_streets
     )
@@ -235,11 +253,13 @@ def calculate_routes(
         )
         edges = alt_edges
 
-    return {
+    response = {
         "best_route": best,
         "alternatives": alternatives,
-        "comparison": _comparison(graph, origin, destination, incidents, vehicle),
     }
+    if include_comparison:
+        response["comparison"] = _comparison(graph, origin, destination, incidents, vehicle)
+    return response
 
 
 def nearest_places(
@@ -253,15 +273,16 @@ def nearest_places(
     """Rank reachable sample intersections by estimated travel time from origin."""
     incidents = active_incidents(db)
     costs, blocked = incident_costs(incidents, graph, vehicle, allow_streets)
+    distances, previous = graph.shortest_paths(origin, costs=costs, blocked=blocked)
     places = []
     for node_id, node in graph.nodes.items():
         if node_id == origin:
             continue
-        result = graph.shortest_path(origin, node_id, costs=costs, blocked=blocked)
+        result = graph.path_from_predecessors(origin, node_id, distances, previous)
         if result is None:
             continue
         _, edges, _ = result
-        seconds = sum(costs[edge.id] for edge in edges)
+        seconds = distances[node_id]
         places.append({
             "node_id": node.id,
             "name": node.name,
@@ -272,3 +293,31 @@ def nearest_places(
             "estimated_minutes": round(seconds / 60, 1),
         })
     return sorted(places, key=lambda place: place["total_time_seconds"])[:limit]
+
+
+def reliability_for_route(route: dict, minutes_available: float) -> tuple[int, str]:
+    """Score slack, active incidents, street exposure, and junction count."""
+    weights = RELIABILITY_WEIGHTS
+    slack = max(0.0, float(route["slack_minutes"]))
+    budget = max(float(minutes_available), 0.001)
+    slack_deduction = weights["low_slack"] * (1 - min(slack / budget, 1))
+    incident_deduction = weights["incident"] * len(route["incident_ids"])
+    distance = float(route["total_distance_km"])
+    street_share = float(route["street_distance_km"]) / distance if distance else 0.0
+    street_deduction = weights["street_share"] * street_share
+    junctions = max(0, len(route["node_ids"]) - 2)
+    junction_deduction = weights["junction"] * junctions
+    score = round(max(0, min(100, 100 - slack_deduction - incident_deduction
+                            - street_deduction - junction_deduction)))
+
+    reasons = []
+    if slack_deduction >= 10:
+        reasons.append("limited time slack")
+    if route["incident_ids"]:
+        reasons.append(f"{len(route['incident_ids'])} active incident(s)")
+    if street_share >= 0.5:
+        reasons.append("high street use")
+    if junctions >= 3:
+        reasons.append("several junctions")
+    reason = "; ".join(reasons) if reasons else "Good time slack with few route risks"
+    return score, reason

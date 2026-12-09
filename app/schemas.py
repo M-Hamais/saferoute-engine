@@ -74,6 +74,15 @@ class RouteRequest(BaseModel):
     allow_streets: bool = Field(default=True, examples=[True])
 
 
+class TimeBudgetRequest(BaseModel):
+    origin: str = Field(..., examples=["liberty"])
+    destination: str = Field(..., examples=["gpo"])
+    minutes_available: float = Field(..., gt=0, le=240, examples=[15])
+    vehicle: VehicleType = Field(default="ambulance", examples=["ambulance"])
+    allow_streets: bool = Field(default=True, examples=[True])
+    alternatives: int = Field(default=3, ge=0, le=3, examples=[3])
+
+
 class RouteSegmentOut(BaseModel):
     road_id: str
     name: str
@@ -110,6 +119,42 @@ class RouteResponse(BaseModel):
     best_route: RouteOut
     alternatives: list[RouteOut]
     comparison: RouteComparisonOut
+
+
+class BudgetRouteOut(RouteOut):
+    slack_minutes: float
+    reliability_score: int = Field(..., ge=0, le=100)
+    reliability_reason: str
+
+
+class VehicleTimeOption(BaseModel):
+    vehicle: VehicleType
+    fastest_minutes: float | None
+    feasible: bool
+
+
+class TimeBudgetResponse(BaseModel):
+    feasible: bool
+    minutes_available: float
+    fastest_minutes: float
+    slack_minutes: float
+    late_by_minutes: float
+    status: Literal["on_time", "tight", "too_late"]
+    message: str
+    routes_within_budget: list[BudgetRouteOut]
+    fastest_route: RouteOut
+    vehicle_options: list[VehicleTimeOption]
+    suggestions: list[str]
+
+
+class ReachableNodeOut(NodeOut):
+    minutes_to_reach: float
+
+
+class ReachableResponse(BaseModel):
+    nodes: list[ReachableNodeOut]
+    count: int
+    farthest_reachable_node: ReachableNodeOut
 
 
 class NearestPlaceOut(BaseModel):

@@ -45,8 +45,8 @@ def client(monkeypatch):
 
 
 def test_lahore_graph_has_expected_size_and_positive_distances(graph):
-    assert len(graph.nodes) == 20
-    assert len(graph.edges) == 46
+    assert len(graph.nodes) == 22
+    assert len(graph.edges) == 52
     assert all(edge.distance_km > 0 for edge in graph.edges)
     assert all(edge.road_class in {"highway", "main", "street"} for edge in graph.edges)
     assert all(edge.width_class in {"narrow", "medium", "wide"} for edge in graph.edges)
@@ -64,6 +64,9 @@ def test_dijkstra_finds_shortest_path_on_tiny_graph():
     assert result is not None
     assert result[0] == ["a", "b", "c"]
     assert result[2] == 2
+    distances, previous = RoadGraph(nodes, [direct, first, second]).shortest_paths("a")
+    assert distances["c"] == 2
+    assert RoadGraph.path_from_predecessors("a", "c", distances, previous)[0] == ["a", "b", "c"]
 
 
 def _report_closure(client, road_id):
@@ -282,3 +285,101 @@ def test_node_search_matches_case_insensitively_and_handles_no_matches(client):
     assert empty.status_code == 200
     assert empty.json() == []
     assert client.get("/nodes/search").json() == []
+
+
+def _budget_request(client, minutes, **overrides):
+    payload = {
+        "origin": "liberty",
+        "destination": "gpo",
+        "minutes_available": minutes,
+    }
+    payload.update(overrides)
+    return client.post("/route/time-budget", json=payload)
+
+
+def test_time_budget_feasible_and_tight_statuses(client):
+    request = {"origin": "liberty", "destination": "gpo"}
+    route = client.post("/route", json=request).json()["best_route"]
+    fastest = route["total_time_seconds"] / 60
+
+    enough = _budget_request(client, fastest + 5)
+    assert enough.status_code == 200
+    assert enough.json()["feasible"] is True
+    assert enough.json()["slack_minutes"] > 0
+
+    tight = _budget_request(client, fastest + 0.5)
+    assert tight.status_code == 200
+    assert tight.json()["status"] == "tight"
+
+
+def test_time_budget_too_late_reports_lateness(client):
+    response = _budget_request(client, 0.1)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["feasible"] is False
+    assert result["status"] == "too_late"
+    assert result["late_by_minutes"] == pytest.approx(
+        result["fastest_minutes"] - result["minutes_available"], abs=0.11
+    )
+
+
+def test_time_budget_routes_fit_and_are_sorted_by_reliability(client):
+    response = _budget_request(client, 60)
+    assert response.status_code == 200
+    routes = response.json()["routes_within_budget"]
+    assert routes
+    assert all(route["estimated_minutes"] <= 60 for route in routes)
+    ordering = [
+        (-route["reliability_score"], route["total_time_seconds"])
+        for route in routes
+    ]
+    assert ordering == sorted(
+        ordering
+    )
+    assert all(route["reliability_reason"] for route in routes)
+
+
+def test_closure_can_make_a_time_budget_infeasible(client):
+    request = {"origin": "liberty", "destination": "gpo", "alternatives": 0}
+    original = client.post("/route", json=request).json()["best_route"]
+    minutes = original["total_time_seconds"] / 60 + 0.01
+    incident_id = _report_closure(client, original["road_ids"][0])
+
+    response = _budget_request(client, minutes, alternatives=0)
+    assert response.status_code == 200
+    assert response.json()["feasible"] is False
+    assert client.delete(f"/incidents/{incident_id}").status_code == 200
+
+
+def test_time_budget_lists_every_vehicle_and_supports_same_node(client):
+    response = _budget_request(client, 10)
+    assert response.status_code == 200
+    assert {option["vehicle"] for option in response.json()["vehicle_options"]} == {
+        "ambulance", "fire_truck", "car", "motorcycle"
+    }
+
+    same = _budget_request(
+        client, 1, origin="liberty", destination="liberty", alternatives=0
+    )
+    assert same.status_code == 200
+    assert same.json()["feasible"] is True
+    assert same.json()["fastest_minutes"] == 0
+    assert same.json()["fastest_route"]["road_ids"] == []
+
+
+def test_reachable_returns_nodes_within_budget_and_farthest_node(client):
+    tiny = client.get("/reachable?origin=liberty&minutes=0.01")
+    assert tiny.status_code == 200
+    assert [node["id"] for node in tiny.json()["nodes"]] == ["liberty"]
+
+    larger = client.get("/reachable?origin=liberty&minutes=20")
+    assert larger.status_code == 200
+    assert larger.json()["count"] > tiny.json()["count"]
+    assert all(node["minutes_to_reach"] <= 20 for node in larger.json()["nodes"])
+    assert larger.json()["farthest_reachable_node"] in larger.json()["nodes"]
+
+
+def test_time_budget_and_reachable_reject_invalid_minutes(client):
+    assert _budget_request(client, 0).status_code == 422
+    assert _budget_request(client, 241).status_code == 422
+    assert client.get("/reachable?origin=liberty&minutes=0").status_code == 422

@@ -49,3 +49,12 @@ INCIDENT_PENALTIES = {
     "accident": lambda severity: 2.0 + 0.5 * severity,
     "obstruction": lambda severity: 1.2 + 0.2 * severity,
 }
+
+# Maximum reliability deductions: low slack, each incident, street share, and
+# each intermediate junction respectively.
+RELIABILITY_WEIGHTS = {
+    "low_slack": 35.0,
+    "incident": 12.0,
+    "street_share": 15.0,
+    "junction": 2.0,
+}

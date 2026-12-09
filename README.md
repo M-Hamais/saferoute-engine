@@ -77,6 +77,12 @@ curl.exe -X POST http://127.0.0.1:8000/route -H "Content-Type: application/json"
 
 # List nearby reachable intersections ranked by travel time
 curl.exe "http://127.0.0.1:8000/places/nearest?origin=liberty&vehicle=motorcycle&allow_streets=true"
+
+# Check whether a destination fits a time budget (vehicle and street options are optional)
+curl.exe -X POST http://127.0.0.1:8000/route/time-budget -H "Content-Type: application/json" -d "{\"origin\":\"liberty\",\"destination\":\"gpo\",\"minutes_available\":15,\"vehicle\":\"ambulance\",\"allow_streets\":true,\"alternatives\":3}"
+
+# List intersections reachable within a time budget
+curl.exe "http://127.0.0.1:8000/reachable?origin=liberty&minutes=10&vehicle=ambulance&allow_streets=true"
 ```
 
 ### Full demo flow
@@ -137,13 +143,21 @@ Vehicle profiles (width order is narrow < medium < wide):
 
 `allow_streets=false` excludes every street-class road. `/places/nearest` ranks reachable sample intersections by the same estimated travel time and accepts the same vehicle and street options. The demo has no separate POI catalogue, so its nearby-place cards are intersections from the road graph. Road classes, widths, speed limits, and speeds are approximate; assumed speeds do not account for live traffic, weather, or road conditions. `data/roads.json` includes a note about this sample data.
 
+## Time budget and reachable area
+
+`POST /route/time-budget` compares the fastest route and up to three alternatives with `minutes_available`. It returns feasibility, spare or late minutes, vehicle comparisons, and suggestions when time is tight or the trip is not feasible. `GET /reachable` runs a single-source Dijkstra from the origin and returns every intersection reachable within the requested minutes; the farthest node is the reachable node with the largest estimated travel time.
+
+Routes that fit are ranked using a simple reliability score from 0 to 100. It starts at 100 and subtracts up to 35 points for low time slack, 12 points for each active incident on the route, up to 15 points based on the share of street distance, and 2 points for each intermediate junction. These weights are in `app/config.py`; scores are demo heuristics, not probabilities or safety guarantees.
+
+All time values are estimates derived from assumed road speeds, vehicle multipliers, junction delays, and current incident reports. There is no live traffic or verified closure feed, so results can change significantly from real conditions.
+
 ## Postman
 
 Import `http://127.0.0.1:8000/openapi.json` into Postman using **Import → Link** (or save the JSON from `/openapi.json` and import the file). Postman will create a collection from the documented endpoints and schemas.
 
 ## Assumptions and limitations
 
-- The 20 intersections and road links are approximate demonstration data, not authoritative mapping data.
+- The 22 intersections (including UET Lahore, Punjab University / Quaid-e-Azam Campus, and FC College) and road links are approximate demonstration data, not authoritative mapping data.
 - The road graph is loaded into memory at process startup; restart the service after editing `data/roads.json`.
 - SQLite stores incident reports locally in `saferoute.db`; this demo does not include authentication or concurrent production deployment hardening.
 - The map uses Leaflet and OpenStreetMap tiles via public CDNs/services and requires internet access to display them.

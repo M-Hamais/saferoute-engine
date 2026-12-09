@@ -87,6 +87,15 @@ class RoadGraph:
         extra_costs: dict[str, float] | None = None,
     ) -> tuple[list[str], list[Edge], float] | None:
         distances, previous = self.shortest_paths(origin, costs, blocked, extra_costs)
+        return self.path_from_predecessors(origin, destination, distances, previous)
+
+    @staticmethod
+    def path_from_predecessors(
+        origin: str,
+        destination: str,
+        distances: dict[str, float],
+        previous: dict[str, tuple[str, Edge]],
+    ) -> tuple[list[str], list[Edge], float] | None:
         if math.isinf(distances[destination]):
             return None
 
