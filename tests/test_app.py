@@ -78,6 +78,16 @@ def _report_closure(client, road_id):
     return response.json()["id"]
 
 
+def test_root_redirects_to_map_and_existing_pages_work(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/map"
+    assert client.get("/map").status_code == 200
+    assert client.get("/docs").status_code == 200
+    assert client.get("/health").status_code == 200
+    assert "/" not in client.get("/openapi.json").json()["paths"]
+
+
 def test_closure_reroutes_and_resolving_restores_original(client):
     request = {"origin": "liberty", "destination": "gpo", "alternatives": 0}
     original = client.post("/route", json=request).json()["best_route"]

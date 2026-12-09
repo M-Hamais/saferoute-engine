@@ -2,7 +2,7 @@ import logging
 import os
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import inspect, text
 
 from app.config import GRAPH_SOURCE, MAP_FILE
@@ -147,3 +147,8 @@ def health() -> dict:
 @app.get("/map", include_in_schema=False)
 def map_page() -> FileResponse:
     return FileResponse(MAP_FILE, media_type="text/html")
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/map", status_code=307)
